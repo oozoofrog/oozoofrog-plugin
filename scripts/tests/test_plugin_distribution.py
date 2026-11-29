@@ -385,7 +385,7 @@ class PluginDistributionTests(unittest.TestCase):
     def test_local_ai_studio_distribution(self) -> None:
         source = mirror = skill_root("local-ai-studio")
         plugin = REPO_ROOT / "plugins" / source.name
-        skill_files = {"SKILL.md", "agents/openai.yaml", "references/cli-workflows.md", "references/setup.md", "references/whisper.md"}
+        skill_files = {"SKILL.md", "agents/openai.yaml", "references/cli-workflows.md", "references/mlx-audio-direct.md", "references/setup.md", "references/whisper.md"}
         self.assertEqual(skill_files, set(tree_files(source)))
         # Exact allowlist excludes weights, generated media, credentials and binaries.
         self.assertEqual(
@@ -398,7 +398,7 @@ class PluginDistributionTests(unittest.TestCase):
                 self.assertFalse(path.is_symlink(), path)
         manifest = json.loads((plugin / ".codex-plugin" / "plugin.json").read_text())
         self.assertEqual(source.name, manifest["name"])
-        self.assertEqual("0.3.0", manifest["version"].split("+")[0])
+        self.assertEqual("0.3.1", manifest["version"].split("+")[0])
         self.assertEqual("./skills/", manifest["skills"])
         for key in ("mcpServers", "apps", "hooks"):
             self.assertNotIn(key, manifest)
