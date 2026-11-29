@@ -1,6 +1,6 @@
 {
   "name": "local-ai-studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Use Local AI Studio for requested local model work, including separate Whisper transcription and timestamp estimates; prepare only needed prerequisites and verify saved results.",
   "author": {
     "name": "oozoofrog",

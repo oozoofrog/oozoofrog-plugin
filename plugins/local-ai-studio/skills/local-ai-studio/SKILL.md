@@ -5,7 +5,7 @@ description: Set up and use Local AI Studio on Apple Silicon for requested Local
 
 # Local AI Studio
 
-Complete the user's requested Local AI Studio or on-device model task. For LocalAIHub, install a missing prerequisite using [setup guidance](references/setup.md), then continue the same task. For local Whisper speech recognition, transcription or timestamp estimates, use the separate [Whisper workflow](references/whisper.md); it does not require LocalAIHub installation. Do not start a large local installation for a generic media request. User-selected tools, models, output locations, and formats take precedence; do not silently substitute this CLI, a cloud service, or another model.
+Complete the user's requested Local AI Studio or on-device model task. For LocalAIHub, install a missing prerequisite using [setup guidance](references/setup.md), then continue the same task. For local Whisper speech recognition, transcription or timestamp estimates, use the separate [Whisper workflow](references/whisper.md); it does not require LocalAIHub installation. For direct MLX-Audio Qwen3 calls (batch voice cloning, word-level forced alignment, cue timing) or a project that drives those models itself, use the [direct MLX-Audio workflow](references/mlx-audio-direct.md). Do not start a large local installation for a generic media request. User-selected tools, models, output locations, and formats take precedence; do not silently substitute this CLI, a cloud service, or another model.
 
 ## Discover before running
 
