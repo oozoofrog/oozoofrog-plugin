@@ -36,6 +36,18 @@ codex plugin marketplace add oozoofrog/graph-flow
 codex plugin add graph-flow@graph-flow
 ```
 
+## Hillclimb Orchestrator
+
+`hillclimb-orchestrator@oozoofrog-plugin` 0.1.0은 [Hillclimb Orchestrator 스킬](../plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/SKILL.md), [프롬프트·명령 템플릿](../plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/references/prompt-templates.md), 표준 라이브러리만 쓰는 읽기 전용 쿼터 확인 스크립트(`scripts/check-hillclimb-quota.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+
+```sh
+codex plugin add hillclimb-orchestrator@oozoofrog-plugin
+# Claude Code
+claude plugin install hillclimb-orchestrator@oozoofrog-plugin
+```
+
+`scripts/check-hillclimb-quota.py`는 Python 3만 필요하며 `orca account list --json`과 `~/.gemini/antigravity-cli/quota-mirror/accounts/*.json`이 없어도 오류 없이 `unknown`으로 처리합니다. 자격증명이나 토큰 파일은 읽지 않습니다. 같은 스킬을 `~/.agents/skills/hillclimb-orchestrator` 등에 별도로 둔 경우 Plugin 설치본과 중복되지 않도록 하나만 유지하세요.
+
 ## Handoff
 
 `handoff@oozoofrog-plugin` 0.1.2는 작업 상태를 프로젝트 안의 `_context/handoff/<브랜치>.md`에 남기는 [인계 문서 스킬](../plugins/handoff/skills/handoff/SKILL.md)과 Claude Code 훅 3개(SessionStart, PreCompact, PostCompact)를 함께 설치합니다. 훅은 `claude-hooks/hooks.json`에 있고 Claude 매니페스트만 이를 가리킵니다. Codex에서는 스킬만 사용할 수 있습니다. Python 3과 Git이 필요하며, macOS에서는 `xcode-select --install`로 함께 설치됩니다.

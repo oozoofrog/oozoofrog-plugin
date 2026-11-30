@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hillclimb Orchestrator"
+  short_description: "Orchestrate Astra, Fable & Antigravity workers"
+  default_prompt: "Use $hillclimb-orchestrator to orchestrate Astra, Fable, or Antigravity workers for hillclimbing or general delivery."

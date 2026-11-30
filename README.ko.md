@@ -87,6 +87,10 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 [야생 학습 독서 코치 만들기](plugins/wild-reading-coach-builder/skills/wild-reading-coach-builder/SKILL.md)는 책의 PDF, EPUB, Markdown, 텍스트 또는 발췌문으로 개인 독서 코치를 만듭니다. 코치는 판본별 색인과 본문을 근거로 읽을 곳을 추천하고, 독자가 실제로 읽은 범위를 별도로 기록합니다. 독자가 요청하면 로컬 실험 페이지를 만들어, 독자가 쓴 예측과 나중에 보고한 결과를 나란히 보여 줍니다.
 
+## Hillclimb Orchestrator
+
+[Hillclimb Orchestrator](plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/SKILL.md) (`hillclimb-orchestrator` 0.1.0)는 읽기 쉬운 오케스트레이터가 사용자와 직접 소통하면서 Codex(`gpt-6.2-astra`), Claude Fable(`claude-fable-5-2`), Antigravity 워커를 격리된 워크트리에서 지휘하는 skills-only Plugin입니다. 정량 지표·벤치마크·지연 시간을 끌어올리는 **Mode A(Hillclimb)**와 기능 구현·심층 디버깅·리팩토링·병렬 분담·교차 모델 검토를 다루는 **Mode B(General Orchestration)**를 지원합니다. 표준 라이브러리만 쓰는 읽기 전용 Python 3 스크립트(`scripts/check-hillclimb-quota.py`)로 자격증명을 읽지 않고 `orca account list --json`과 Antigravity quota-mirror 여유량을 확인하며, [프롬프트·명령 템플릿](plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/references/prompt-templates.md)에 Orca 실행법과 비-Orca CLI 대안을 함께 담았습니다. 훅과 MCP 서버는 없습니다. [설치](docs/plugin-installation.md#hillclimb-orchestrator)를 확인하세요.
+
 ## 설치
 
 필요한 Plugin만 선택해 설치합니다. 아래 명령은 해당 변경이 원격 marketplace에 반영된 뒤 사용할 수 있습니다.
