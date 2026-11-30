@@ -1,5 +1,9 @@
 # Changelog
 
+## hillclimb-orchestrator 0.1.0
+
+Add a skills-only Plugin for Claude Code and Codex that orchestrates Codex (`gpt-6.2-astra`), Claude Fable (`claude-fable-5-2`), and Antigravity workers under a single readable orchestrator across two modes: Mode A (metric hillclimbing with locked eval auditing, Supervisor Scoreboard check-ins, and Moonshot workers) and Mode B (general orchestration for feature delivery, root-cause debugging, refactoring, disjoint parallel fan-outs, and cross-model challenger reviews). Bundles portable prompt/command templates (`references/prompt-templates.md`) and a zero-dependency, read-only Python 3 quota readiness script (`scripts/check-hillclimb-quota.py`) with unit tests covering threshold classification, Fable effective headroom, stale snapshots, and graceful degradation when `orca` or quota mirrors are absent.
+
 ## local-ai-studio 0.3.1
 
 Add a direct MLX-Audio Qwen3 reference for work outside the `ai` CLI: model roles in the shared `MLX-Audio` folder, the launchers, word-level forced alignment with `Qwen3-ForcedAligner-0.6B-8bit`, restoring a removed model to its original path, and how `swift-evolutions` uses these models for cloned narration and cue timing. The trigger description is unchanged.

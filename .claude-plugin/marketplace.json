@@ -121,6 +121,12 @@
       "source": "./plugins/korean-tech-writing",
       "description": "Use when writing or editing Korean developer documents (specs, ADRs, READMEs, runbooks, API references, agent rule files such as CLAUDE.md, AGENTS.md and SKILL.md, code comments, commit messages, PR descriptions and review comments) so that requirement strength follows RFC 2119 and RFC 8174, sentences follow ASD-STE100 clarity principles, and facts and verification levels stay exact. 한국어 개발 문서를 쓰거나 다듬을 때 사용한다. UI 문구는 korean-product-writing을 쓰고, 문학 창작과 법률 계약 원문은 제외한다. The Plugin also includes pr-suggest, which posts an improvement to someone else's pull request as one COMMENT review of GitHub suggestions after checking that they reproduce the edit. 남의 PR에 개선안을 suggestion 묶음 리뷰로 올릴 때도 쓴다.",
       "category": "productivity"
+    },
+    {
+      "name": "hillclimb-orchestrator",
+      "source": "./plugins/hillclimb-orchestrator",
+      "description": "General-purpose and metric-hillclimbing multi-agent orchestration using a readable orchestrator (such as Antigravity Gemini 4 Neon or Claude Opus) to supervise specialized high-capability workers on Codex (GPT 6.2 Astra), Claude Fable (claude-fable-5-2), or Antigravity (Gemini 4 Carbon). Supports two modes: (A) Hillclimb Mode for measurable metric/benchmark/latency/test optimization with eval verification, scoreboard check-ins, and Moonshot workers; and (B) General Orchestration Mode for feature implementation, deep debugging, large refactors, parallel fan-out, and cross-model implement+review pipelines with acceptance criteria and readable progress boards. Use whenever the user wants to orchestrate Codex/Astra, Claude Fable (페이블), or mixed workers without talking to raw worker threads directly. Skip for trivial one-step lookups or tiny edits that do not need workers.",
+      "category": "productivity"
     }
   ]
 }
