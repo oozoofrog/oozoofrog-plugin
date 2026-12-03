@@ -97,7 +97,7 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 ## 플러그인 닥터
 
-[플러그인 닥터](plugins/plugin-doctor/skills/plugin-doctor/SKILL.md) (`plugin-doctor` 0.1.0)는 MCP 서버, CLI, 에이전트 스킬의 LLM 토큰 사용량을 진단하고 안전 규칙·테스트 계약을 깨지 않고 자가 개선할 수 있게 돕습니다. 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)가 `SKILL.md`·`references/` 로드 예산, 모놀리식 문서, 끊긴 로컬 링크, pretty-printed JSON, `structuredContent` 중복 출력, Retina/PNG 스크린샷 냄새, 선택적 라이브 MCP `tools/list` 스키마를 측정하고 전후 스냅샷 비교표를 출력합니다. [설치](docs/plugin-installation.md#plugin-doctor)를 확인하세요.
+[플러그인 닥터](plugins/plugin-doctor/skills/plugin-doctor/SKILL.md) (`plugin-doctor` 0.1.1)는 MCP 서버, CLI, 에이전트 스킬의 LLM 토큰 사용량을 진단하고 안전 규칙·테스트 계약을 깨지 않고 자가 개선할 수 있게 돕습니다. 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)가 `SKILL.md`·`references/` 로드 예산, 모놀리식 문서, 끊긴 로컬 링크, pretty-printed JSON, `structuredContent` 중복 출력, Retina/PNG 스크린샷 냄새, 선택적 라이브 MCP `tools/list` 스키마를 측정하고 전후 스냅샷 비교표를 출력합니다. [설치](docs/plugin-installation.md#plugin-doctor)를 확인하세요.
 
 ## 설치
 
