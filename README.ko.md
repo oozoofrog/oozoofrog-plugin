@@ -77,7 +77,7 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 ## 기술 블로그 글쓰기
 
-[기술 블로그 글쓰기](plugins/tech-blog-writing/skills/tech-blog-writing/SKILL.md) (`tech-blog-writing` 0.1.0)는 릴리스 노트, 커밋, 측정값, 에이전트 세션 기록으로 한국어·영어 기술 블로그 글을 씁니다. 먼저 수치마다 출처와 확인 수준을 적은 근거 목록을 만들고, 주장 하나와 반전 지점, 한계 절을 갖춰 쓴 뒤 언어별로 한 번씩 다듬습니다. 두 언어로 쓸 때는 첫 글을 문장 단위로 옮기지 않고 근거 목록과 개요에서 둘째 글을 따로 씁니다. `check_parity.py`(Python 3, 표준 라이브러리)는 두 파일의 본문 숫자, 표 행별 숫자, 코드 블록, 인라인 코드, 링크 대상, `##` 제목 수를 비교합니다. 어느 숫자가 어느 주장에 속하는지는 알 수 없어서 두 글을 직접 읽어야 합니다. 공개된 Mac Pilot 1.9.0 릴리스로 만든 예제(근거 목록과 이 검사를 통과하는 한국어·영어 초안)가 들어 있습니다. 글을 게시하거나 커밋·푸시하지 않으며, 로컬 경로·계정 이름·비공개 세션 원문은 글에 넣지 않습니다. [설치](docs/plugin-installation.md#tech-blog-writing)와 [예제](plugins/tech-blog-writing/skills/tech-blog-writing/references/example.md)를 확인하세요.
+[기술 블로그 글쓰기](plugins/tech-blog-writing/skills/tech-blog-writing/SKILL.md) (`tech-blog-writing` 0.1.1)는 릴리스 노트, 커밋, 측정값, 에이전트 세션 기록으로 한국어·영어 기술 블로그 글을 씁니다. 먼저 수치마다 출처와 확인 수준을 적은 근거 목록을 만들고, 주장 하나와 반전 지점, 한계 절을 갖춰 쓴 뒤 언어별로 한 번씩 다듬습니다. 두 언어로 쓸 때는 첫 글을 문장 단위로 옮기지 않고 근거 목록과 개요에서 둘째 글을 따로 씁니다. `check_parity.py`(Python 3, 표준 라이브러리)는 두 파일의 본문 숫자, 표 행별 숫자, 코드 블록, 인라인 코드, 링크 대상, `##` 제목 수를 비교합니다. 어느 숫자가 어느 주장에 속하는지는 알 수 없어서 두 글을 직접 읽어야 합니다. 공개된 Mac Pilot 1.9.0 릴리스로 만든 예제(근거 목록과 이 검사를 통과하는 한국어·영어 초안)가 들어 있습니다. 글을 게시하거나 커밋·푸시하지 않으며, 로컬 경로·계정 이름·비공개 세션 원문은 글에 넣지 않습니다. [설치](docs/plugin-installation.md#tech-blog-writing)와 [예제](plugins/tech-blog-writing/skills/tech-blog-writing/references/example.md)를 확인하세요.
 
 ## App Store 리뷰 요청
 
@@ -97,7 +97,7 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 ## 플러그인 닥터
 
-[플러그인 닥터](plugins/plugin-doctor/skills/plugin-doctor/SKILL.md) (`plugin-doctor` 0.1.1)는 MCP 서버, CLI, 에이전트 스킬의 LLM 토큰 사용량을 진단하고 안전 규칙·테스트 계약을 깨지 않고 자가 개선할 수 있게 돕습니다. 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)가 `SKILL.md`·`references/` 로드 예산, 모놀리식 문서, 끊긴 로컬 링크, pretty-printed JSON, `structuredContent` 중복 출력, Retina/PNG 스크린샷 냄새, 선택적 라이브 MCP `tools/list` 스키마를 측정하고 전후 스냅샷 비교표를 출력합니다. [설치](docs/plugin-installation.md#plugin-doctor)를 확인하세요.
+[플러그인 닥터](plugins/plugin-doctor/skills/plugin-doctor/SKILL.md) (`plugin-doctor` 0.1.2)는 MCP 서버, CLI, 에이전트 스킬의 LLM 토큰 사용량을 진단하고 안전 규칙·테스트 계약을 깨지 않고 자가 개선할 수 있게 돕습니다. 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)가 `SKILL.md`·`references/` 로드 예산, 모놀리식 문서, 끊긴 로컬 링크, pretty-printed JSON, `structuredContent` 중복 출력, Retina/PNG 스크린샷 냄새, 선택적 라이브 MCP `tools/list` 스키마를 측정하고 전후 스냅샷 비교표를 출력합니다. [설치](docs/plugin-installation.md#plugin-doctor)를 확인하세요.
 
 ## 설치
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## plugin-doctor 0.1.2 & tech-blog-writing 0.1.1
+
+Fixes from an independent review of 0.1.1 and 0.1.0.
+
+- `plugin-doctor` 0.1.2: the live MCP probe no longer waits without limit. After it reads `tools/list`, it closes stdin, waits up to 3 s for the server to exit, kills it, waits up to 3 s again, and closes the pipes instead of reading them to EOF. Before, a child process of the server that kept stdout or stderr open could hold the scan until that child exited. The probe now also reads the server's stderr while it waits for the answer, so a server that logs more than the pipe holds (1 MiB in the test) no longer fails with a timeout. The `initialize` request reports the Plugin version from one constant, and a test checks it against both manifests. Three new tests fail on 0.1.1; the 8 plugin-doctor tests pass on Python 3.12.16, 3.13.7, 3.14.10 and 3.15.2.
+- `tech-blog-writing` 0.1.1: `check_parity.py` compares table rows cell by cell, including inline code, so a value that moves to another cell is reported; it resolves reference links through the label the text uses, ignoring unused definitions and label names; it reads link addresses with one level of parentheses; it compares fenced code without dropping trailing spaces; and it counts `##` headings with up to 3 spaces of indentation. Six new tests fail on 0.1.0. The worked example no longer says that tasks met a token target it measured in characters, and no longer says the simulator screen was unchanged when the code compared accessibility trees. `SKILL.md` no longer turns a requested measurement, guide or decision post into a release note for lack of a turning point. The distribution test now fails when `check_parity.py` is missing from the Git index.
+
 ## plugin-doctor 0.1.1
 
 Fix the live MCP probe (`doctor_scan.py --mcp-cmd`) on Python 3.12 and 3.13. The probe closed the server's stdin and then called `communicate()`, which on those versions flushes stdin first and raised `ValueError: flush of closed file`; the scan stopped with a traceback, and the distribution check failed on the CI runner (Python 3.12). `communicate()` now closes stdin itself. A new test applies the 3.12 rule on every Python version: it fails on the previous code and passes with the fix. The plugin-doctor tests pass on Python 3.12.16, 3.13.7, 3.14.10 and 3.15.2, and the full distribution suite passes on 3.12.16 with the CI flags (`-I -S -B`).
