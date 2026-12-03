@@ -55,6 +55,11 @@ SMELL_PATTERNS: list[tuple[str, str, re.Pattern[str], str]] = [
 ]
 
 
+VERSION = "0.1.2"  # keep equal to the Plugin manifests
+PROBE_EXIT_GRACE = 3.0  # seconds to wait for the probed server at each stop step
+STDERR_KEEP = 8192  # bytes of server stderr kept for the error message
+
+
 def estimate_tokens(text: str) -> int:
     """Deterministic offline token estimate (ASCII ~4 chars/tok, non-ASCII ~1.5 chars/tok)."""
     if not text:
@@ -223,6 +228,44 @@ def scan_code_smells(root: Path) -> list[dict[str, Any]]:
     return smells
 
 
+def _stop_server(proc: subprocess.Popen, err_fd: int, err: bytearray, open_fds: list[int]) -> None:
+    """Stop the probed server without an unbounded wait.
+
+    stdin is closed first (EOF asks a well-behaved server to exit). Each wait has a
+    timeout, and the pipes are closed instead of read to EOF, so a grandchild that
+    inherited them cannot keep the probe waiting.
+    """
+    import os
+    import select
+
+    try:
+        proc.stdin.close()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=PROBE_EXIT_GRACE)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        try:
+            proc.wait(timeout=PROBE_EXIT_GRACE)
+        except subprocess.TimeoutExpired:
+            pass
+    # Keep stderr that is already written, for the error message only.
+    for _ in range(64):
+        if err_fd not in open_fds or not select.select([err_fd], [], [], 0)[0]:
+            break
+        chunk = os.read(err_fd, 65536)
+        if not chunk:
+            break
+        err.extend(chunk)
+        del err[:-STDERR_KEEP]
+    for stream in (proc.stdout, proc.stderr):
+        try:
+            stream.close()
+        except OSError:
+            pass
+
+
 def probe_mcp_tools(command: str, timeout: float = 15.0) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     import os
     import select
@@ -232,49 +275,57 @@ def probe_mcp_tools(command: str, timeout: float = 15.0) -> tuple[dict[str, Any]
     proc = subprocess.Popen(
         argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0
     )
-    assert proc.stdin is not None and proc.stdout is not None
+    assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
     init_req = json.dumps({
         "jsonrpc": "2.0", "id": 1, "method": "initialize",
-        "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "plugin-doctor", "version": "0.1.0"}},
+        "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "plugin-doctor", "version": VERSION}},
     })
     list_req = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
     tools_list = None
     buf = bytearray()
-    fd = proc.stdout.fileno()
+    err = bytearray()
+    out_fd, err_fd = proc.stdout.fileno(), proc.stderr.fileno()
+    # stderr is read in the same loop: a server that logs more than the pipe holds
+    # would otherwise block before it answers.
+    open_fds = [out_fd, err_fd]
     deadline = time.monotonic() + timeout
     try:
         proc.stdin.write((init_req + "\n" + list_req + "\n").encode("utf-8"))
         proc.stdin.flush()
-        while time.monotonic() < deadline and tools_list is None:
-            remaining = max(0.05, deadline - time.monotonic())
-            ready, _, _ = select.select([fd], [], [], remaining)
+        while tools_list is None and out_fd in open_fds:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            ready, _, _ = select.select(open_fds, [], [], remaining)
             if not ready:
                 break
-            chunk = os.read(fd, 65536)
-            if not chunk:
-                break
-            buf.extend(chunk)
-            while b"\n" in buf:
-                raw_line, _, rest = buf.partition(b"\n")
-                buf = bytearray(rest)
-                line = raw_line.decode("utf-8", errors="replace").strip()
-                if not line:
+            for ready_fd in ready:
+                chunk = os.read(ready_fd, 65536)
+                if not chunk:
+                    open_fds.remove(ready_fd)
                     continue
-                try:
-                    msg = json.loads(line)
-                except json.JSONDecodeError:
+                if ready_fd == err_fd:
+                    err.extend(chunk)
+                    del err[:-STDERR_KEEP]
                     continue
-                if msg.get("id") == 2 and isinstance(msg.get("result"), dict) and isinstance(msg["result"].get("tools"), list):
-                    tools_list = msg["result"]["tools"]
-                    break
+                buf.extend(chunk)
+                while b"\n" in buf and tools_list is None:
+                    raw_line, _, rest = buf.partition(b"\n")
+                    buf = bytearray(rest)
+                    line = raw_line.decode("utf-8", errors="replace").strip()
+                    if not line:
+                        continue
+                    try:
+                        msg = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if msg.get("id") == 2 and isinstance(msg.get("result"), dict) and isinstance(msg["result"].get("tools"), list):
+                        tools_list = msg["result"]["tools"]
+    except BrokenPipeError:
+        pass  # The server exited before reading the requests; reported below.
     finally:
-        # communicate() flushes and closes stdin itself. Python 3.12 and 3.13 raise
-        # ValueError if stdin was already closed, so it must stay open until here.
-        try:
-            _, stderr_bytes = proc.communicate(timeout=3.0)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            _, stderr_bytes = proc.communicate()
+        _stop_server(proc, err_fd, err, open_fds)
+    stderr_bytes = bytes(err)
 
     if tools_list is None:
         stderr = stderr_bytes.decode("utf-8", errors="replace").strip()[:240]

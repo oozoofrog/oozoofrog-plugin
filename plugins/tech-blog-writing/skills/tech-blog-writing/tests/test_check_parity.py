@@ -164,6 +164,47 @@ class ParityTests(unittest.TestCase):
         en = "```x``` is 12\n\nrest 3\n\n## B\n\nend 4\n"
         self.assertEqual(0, run(ko, en).returncode)
 
+    def test_a_value_moved_to_another_cell_fails(self) -> None:
+        ko = "## A\n\n| 항목 | 전 | 후 |\n|---|---|---|\n| 앱 | 42 | — |\n"
+        self.assertEqual(0, run(ko, "## A\n\n| Item | Before | After |\n|---|---|---|\n| App | 42 | — |\n").returncode)
+        result = run(ko, "## A\n\n| Item | Before | After |\n|---|---|---|\n| App | — | 42 |\n")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("table row 1 numbers differ: | - | 42 | - | in a.md, | - | - | 42 | in b.md", result.stdout)
+
+    def test_inline_code_numbers_in_cells_are_compared(self) -> None:
+        ko = "## A\n\n| 키 | 전 | 후 |\n|---|---|---|\n| `size` | `16` | `64` |\n"
+        result = run(ko, ko.replace("`16` | `64`", "`64` | `16`"))
+        self.assertEqual(1, result.returncode)
+        self.assertIn("table row 1 numbers differ", result.stdout)
+
+    def test_link_destination_with_parentheses(self) -> None:
+        ko = "## A\n\n[안내](api/foo(bar)/stable)\n"
+        self.assertEqual(0, run(ko, "## A\n\n[Guide](api/foo(bar)/stable)\n").returncode)
+        result = run(ko, "## A\n\n[Guide](api/foo(bar)/deprecated)\n")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("link only in b.md: api/foo(bar)/deprecated", result.stdout)
+
+    def test_reference_links_resolve_through_the_label_used(self) -> None:
+        defs = "\n[stable]: https://example.com/stable\n[beta]: https://example.com/beta\n"
+        ko = "## A\n\n[설치][stable]를 보세요.\n" + defs
+        self.assertEqual(0, run(ko, "## A\n\nSee [Install][stable].\n" + defs).returncode)
+        result = run(ko, "## A\n\nSee [Install][beta].\n" + defs)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("link only in a.md: https://example.com/stable", result.stdout)
+        renamed = "## A\n\nSee [Install][guide].\n\n[guide]: https://example.com/stable\n"
+        self.assertEqual(0, run("## A\n\n[설치][r1]를 보세요.\n\n[r1]: https://example.com/stable\n", renamed).returncode)
+
+    def test_indented_heading_counts(self) -> None:
+        ko = "  ## 결과\n\n본문.\n"
+        self.assertEqual(0, run(ko, "## Result\n\nBody.\n").returncode)
+        self.assertIn("second-level heading count differs", run(ko, "Body.\n").stdout)
+
+    def test_code_trailing_space_is_compared(self) -> None:
+        ko = "## A\n\n```py\ntext = \"\"\"a \nb\"\"\"\n```\n"
+        result = run(ko, ko.replace("a \n", "a\n"))
+        self.assertEqual(1, result.returncode)
+        self.assertIn("code block 1 differs", result.stdout)
+
     def test_unreadable_file_and_usage_exit_with_2(self) -> None:
         missing = subprocess.run([sys.executable, "-I", "-B", str(SCRIPT), "/nonexistent/a.md", "/nonexistent/b.md"],
                                  capture_output=True, text=True)

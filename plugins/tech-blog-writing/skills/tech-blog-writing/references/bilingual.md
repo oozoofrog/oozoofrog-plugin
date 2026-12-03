@@ -67,11 +67,11 @@ python3 -I -B <skill-dir>/scripts/check_parity.py <canonical.md> <second.md>
 The script ignores front matter (YAML or TOML, with or without a BOM, found only on the first line), HTML comments in prose and the contents of code. A fenced block inside an HTML comment still counts as code. It compares:
 
 - **numbers written in digits in prose**, as a set (commas removed, leading zeros dropped, list markers ignored)
-- **numbers in each table row that has any**, in order, row by row; only rows that start with `|` count
-- **fenced code blocks**, in order, after removing list and blockquote indentation
+- **numbers in each cell of each table row that has any**, row by row, inline code included; only rows that start with `|` count
+- **fenced code blocks**, character for character, after removing list and blockquote indentation
 - **inline code spans**, as a set
-- **link targets and bare URLs**, as a set, without `#anchors`
-- **the count of `##` headings**
+- **link targets**, as a set, without `#anchors`: inline links (one level of parentheses in the address), the reference links the text uses (resolved through their definitions; unused definitions and label names are ignored), autolinks and bare URLs
+- **the count of `##` headings**, with up to 3 spaces of indentation
 
 Exit code 0 means no difference. Exit code 1 prints each difference. Exit code 2 means a file could not be read.
 
@@ -85,7 +85,7 @@ A pass does not prove that the facts match. The script cannot see:
 - a post that starts with a `---` horizontal rule: the text up to the next `---` is read as front matter
 - a table without leading pipes, a code span wrapped across two lines, a fence on the first line of a list item, and `<!-- -->` written inside an inline code span
 
-Table rows are stricter than prose. If a language reorders the numbers inside one row, the row fails; fix the wording of that cell or record the reason.
+Table cells are stricter than prose. A value that moves to another cell fails. If a language reorders the numbers inside one cell, the row fails too; fix the wording of that cell or record the reason.
 
 A difference is a prompt to look, not proof of an error. Common intended differences: a gloss that adds a term in code formatting, a number that only one language needs for a local example. Record the reason. Then read the claims in both languages side by side.
 

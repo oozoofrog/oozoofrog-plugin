@@ -1,6 +1,6 @@
 {
   "name": "plugin-doctor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Diagnose and self-optimize MCP servers, CLIs, and agent skills for lower LLM token usage without breaking safety rules or tests. Scans SKILL.md and references/ load budgets, monolithic docs, live MCP tools/list schemas, pretty-printed CLI JSON, duplicate structuredContent payloads, missing delta/folding paths, and oversized screenshots, then compares before/after snapshots. \"plugin-doctor\", \"토큰 진단\", \"플러그인 닥터\", \"스킬 다이어트\", \"MCP 토큰 절감\", \"자가 개선 점검\"에 사용한다. 과거 세션 모델 선택 연습은 model-fit-review를 쓴다.",
   "author": {
     "name": "oozoofrog",

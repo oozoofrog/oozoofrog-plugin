@@ -16,7 +16,7 @@ Write one sentence: **a reader like you can do, avoid or expect X, because we sa
 | Decision record | You chose between options | Context → options and the deciding constraint → what was chosen → what it costs |
 | Measurement | You compared two things | Question → setup that others can repeat → results with spread → limits → answer to the question |
 | Guide | The reader will follow steps | Outcome the reader gets → prerequisites → numbered steps, one action each → failures and their fixes |
-| Release note | No turning point | What changed for the user, what to do, what broke. Do not stretch it into a story. |
+| Release note | A release with no turning point, when no other shape fits | What changed for the user, what to do, what broke. Do not stretch it into a story. |
 
 A release with no goal on record fits "Pre-release catch" or "Debugging story". Do not invent a goal to fit the first shape.
 

@@ -98,8 +98,7 @@ class TechBlogWritingDistributionTests(unittest.TestCase):
         name = "plugins/tech-blog-writing/skills/tech-blog-writing/scripts/check_parity.py"
         mode = subprocess.run(["git", "ls-files", "-s", name], cwd=REPO_ROOT, capture_output=True,
                               text=True).stdout.split(" ", 1)[0]
-        if mode:
-            self.assertEqual("100755", mode)
+        self.assertEqual("100755", mode, "check_parity.py must be tracked with the executable bit")
 
     def test_skill_tests_pass(self) -> None:
         result = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "tests"],

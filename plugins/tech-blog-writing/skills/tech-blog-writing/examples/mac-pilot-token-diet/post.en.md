@@ -44,14 +44,14 @@ The Mac docs had one 38,316-character file, `operations.md`, which is now split 
 
 The file count rose from 14 to 20, and the total fell by 34.5%. The total includes the new split files, so it does not show what one task reads.
 
-The brief for the docs work set 2 targets: a cut of more than 65% per task, and a total of 38K characters or less. The per-task target is in tokens and the figures here are characters, so that comparison is approximate. The 38K target is in characters. The 3 Mac tasks beat the 65% target and the 2 simulator-pilot tasks did not. The total, 64,559 characters, is over 38K. The agent that did the docs work reported stopping because going further meant deleting safety rules and on-screen labels.
+The brief for the docs work set 2 targets: a cut of more than 65% per task, and a total of 38K characters or less. The per-task target is in tokens and the figures here are characters, so whether a task met it is not measured. In characters, the 3 Mac tasks fell by more than 65% and the 2 simulator-pilot tasks did not. The 38K target is in characters, and the total, 64,559 characters, is over it. The agent that did the docs work reported stopping because going further meant deleting safety rules and on-screen labels.
 
 ## A review flagged 2 defects that could have misled agents
 
 To keep replies short, element numbers became stable IDs. While the same window stays in front, a number keeps pointing at the same element, so `act` can return only the changes. A reviewing agent read the code, ran only the distribution check script, and reported 2 P0, 4 P1 and 10 P2 findings on the pre-release diff. Here are 2 of them:
 
 - **Overlay numbers (P0).** The boxes that `guides` draws were numbered by row position, but element numbers had become stable IDs. When an element is added to or removed from the window, the numbers drift apart. The review pointed out that an agent that sees box 12 in the image and presses element 12 hits a different target. In the released source, `guideBoxes` takes `Array(ids.prefix(windowCount))` as its numbers.
-- **"No change." (P1).** Simulator `describe: true` could return "No change." 250 ms after an input. At that moment the screen had not changed yet. The review's point is that an agent can read this as a failed tap and repeat the input, for example by submitting a form twice. The text is now:
+- **"No change." (P1).** Simulator `describe: true` could return "No change." 250 ms after an input. "No change." meant only that the accessibility tree read after the input matched the one before it. The review's point is that an agent can read this as a failed tap and repeat the input, for example by submitting a form twice. The text is now:
 
 ```text
 No AX change yet (tree:"full" for full tree; wait or describe again before repeating input).

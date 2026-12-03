@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -22,6 +25,14 @@ MOCK_MCP = (
     "        tools = [{'name':'big_tool','description':'D'*2000,'inputSchema':{'type':'object','properties':{}}}]\n"
     "        print(json.dumps({'jsonrpc':'2.0','id':req['id'],'result':{'tools':tools}}), flush=True)\n"
 )
+
+
+def load_scanner():
+    spec = importlib.util.spec_from_file_location("doctor_scan_under_test", SCANNER)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def run_scanner(*args: str) -> subprocess.CompletedProcess[str]:
@@ -106,13 +117,10 @@ class PluginDoctorScannerTests(unittest.TestCase):
             self.assertGreater(report["mcp"]["total_chars"], 2000)
             self.assertIn("bloated_mcp_tool", {f["kind"] for f in report["findings"]})
 
-    def test_probe_leaves_stdin_open_for_communicate(self) -> None:
+    def test_probe_never_flushes_a_closed_stdin(self) -> None:
         # Python 3.12 and 3.13 raise ValueError when communicate() flushes a closed stdin.
         # StrictPopen applies that rule on every Python version.
-        spec = importlib.util.spec_from_file_location("doctor_scan_under_test", SCANNER)
-        assert spec is not None and spec.loader is not None
-        scanner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(scanner)
+        scanner = load_scanner()
 
         class StrictPopen(subprocess.Popen):
             def communicate(self, *args, **kwargs):
@@ -127,6 +135,51 @@ class PluginDoctorScannerTests(unittest.TestCase):
             with patch.object(scanner.subprocess, "Popen", StrictPopen):
                 data, _ = scanner.probe_mcp_tools(cmd, timeout=10.0)
         self.assertEqual(1, data["tool_count"])
+
+    def test_probe_returns_while_a_grandchild_holds_the_pipes(self) -> None:
+        # The server answers, ignores EOF, and starts a child that inherits stdout and stderr.
+        scanner = load_scanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            pid_file = Path(tmp) / "grandchild.pid"
+            server = Path(tmp) / "server.py"
+            server.write_text(
+                MOCK_MCP.replace("for line in sys.stdin:", "import subprocess, time\nfor line in sys.stdin:")
+                + "        child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+                + f"        open({str(pid_file)!r}, 'w').write(str(child.pid))\n"
+                + "time.sleep(60)\n",
+                encoding="utf-8",
+            )
+            cmd = shlex.join([sys.executable, "-I", "-B", str(server)])
+            started = time.monotonic()
+            try:
+                data, _ = scanner.probe_mcp_tools(cmd, timeout=10.0)
+            finally:
+                grandchild_started = pid_file.exists()
+                if grandchild_started:
+                    try:
+                        os.kill(int(pid_file.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+            elapsed = time.monotonic() - started
+        self.assertEqual(1, data["tool_count"])
+        self.assertTrue(grandchild_started, "the fixture did not start the grandchild")
+        self.assertLess(elapsed, 2 * scanner.PROBE_EXIT_GRACE + 5)
+
+    def test_probe_reads_stderr_while_waiting(self) -> None:
+        # 1 MiB on stderr before the answer fills the pipe unless the probe reads it.
+        scanner = load_scanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            server = Path(tmp) / "server.py"
+            server.write_text("import sys\nsys.stderr.write('x' * (1 << 20))\nsys.stderr.flush()\n" + MOCK_MCP, encoding="utf-8")
+            cmd = shlex.join([sys.executable, "-I", "-B", str(server)])
+            data, _ = scanner.probe_mcp_tools(cmd, timeout=10.0)
+        self.assertEqual(1, data["tool_count"])
+
+    def test_client_version_matches_the_manifests(self) -> None:
+        scanner = load_scanner()
+        plugin = SKILL_ROOT.parents[1]
+        for manifest in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+            self.assertEqual(scanner.VERSION, json.loads((plugin / manifest).read_text(encoding="utf-8"))["version"])
 
     def test_missing_target_returns_error(self) -> None:
         res = run_scanner("/nonexistent-plugin-doctor-path")
