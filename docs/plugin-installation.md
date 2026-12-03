@@ -221,6 +221,19 @@ codex plugin list --marketplace oozoofrog-plugin --json
 
 새 대화에서 `$refactor` 또는 `$refactor:refactor`로 호출합니다. 기존 개인 `refactor` 스킬이 있다면 원본을 스킬 검색 경로 밖에 백업하고, Plugin 설치 경로와 내용 일치를 확인한 뒤 개인 사본을 제거합니다. 설치·활성화와 새 대화의 스킬 노출은 별도로 확인합니다. [리뷰와 검증 범위](validation/refactor.md)를 참고하세요.
 
+## Plugin Doctor
+
+`plugin-doctor@oozoofrog-plugin` 0.1.0은 [플러그인 닥터 스킬](../plugins/plugin-doctor/skills/plugin-doctor/SKILL.md)과 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)를 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다.
+
+```sh
+claude plugin marketplace add oozoofrog/oozoofrog-plugin
+claude plugin install plugin-doctor@oozoofrog-plugin
+# 또는 Codex
+codex plugin add plugin-doctor@oozoofrog-plugin
+```
+
+새 대화에서 `$plugin-doctor`로 호출해 대상 저장소의 토큰 진단(읽기 전용)이나 자가 개선(전후 스냅샷 비교 포함)을 실행합니다.
+
 ## 별도 Mac 자동화 프로젝트
 
 Mac·iOS 시뮬레이터 자동화는 [Mac Pilot](https://github.com/oozoofrog/mac-pilot)에서 설치·개발·배포합니다. 기존 Keychain·프로필·캡처와 사용자 설정은 유지합니다.

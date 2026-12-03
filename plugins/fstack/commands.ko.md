@@ -56,6 +56,7 @@
 | 근본 원인 추적 | [`principle-trace-root-causes`](skills/principle-trace-root-causes/SKILL.md) | `principle-fix-root-causes` |
 | 핵심 타입과 구조 설계 | [`principle-design-core-types`](skills/principle-design-core-types/SKILL.md) | `principle-foundational-thinking` |
 | 작업 맥락 분량 관리 | [`principle-manage-context`](skills/principle-manage-context/SKILL.md) | `principle-guard-the-context-window` |
+| 도구·스킬 토큰 예산 설계 | [`principle-budget-context-tokens`](skills/principle-budget-context-tokens/SKILL.md) | — |
 | 변경 범위 단순화 | [`principle-simplify-changes`](skills/principle-simplify-changes/SKILL.md) | `principle-laziness-protocol` |
 | 재시도해도 안전한 작업 설계 | [`principle-design-retry-safe-operations`](skills/principle-design-retry-safe-operations/SKILL.md) | `principle-make-operations-idempotent` |
 | 호출부 이전과 기존 API 제거 | [`principle-migrate-api-callers`](skills/principle-migrate-api-callers/SKILL.md) | `principle-migrate-callers-then-delete-legacy-apis` |
