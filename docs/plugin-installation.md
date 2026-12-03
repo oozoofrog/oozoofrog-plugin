@@ -232,7 +232,7 @@ codex plugin list --marketplace oozoofrog-plugin --json
 
 ## Plugin Doctor
 
-`plugin-doctor@oozoofrog-plugin` 0.1.0은 [플러그인 닥터 스킬](../plugins/plugin-doctor/skills/plugin-doctor/SKILL.md)과 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)를 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다.
+`plugin-doctor@oozoofrog-plugin` 0.1.1은 [플러그인 닥터 스킬](../plugins/plugin-doctor/skills/plugin-doctor/SKILL.md)과 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)를 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin

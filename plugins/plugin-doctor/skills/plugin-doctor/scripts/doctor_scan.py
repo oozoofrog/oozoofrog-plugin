@@ -268,10 +268,8 @@ def probe_mcp_tools(command: str, timeout: float = 15.0) -> tuple[dict[str, Any]
                     tools_list = msg["result"]["tools"]
                     break
     finally:
-        try:
-            proc.stdin.close()
-        except OSError:
-            pass
+        # communicate() flushes and closes stdin itself. Python 3.12 and 3.13 raise
+        # ValueError if stdin was already closed, so it must stay open until here.
         try:
             _, stderr_bytes = proc.communicate(timeout=3.0)
         except subprocess.TimeoutExpired:
