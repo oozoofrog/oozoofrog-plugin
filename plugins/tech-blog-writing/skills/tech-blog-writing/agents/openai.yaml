@@ -1,0 +1,4 @@
+interface:
+  display_name: "기술 블로그 글쓰기"
+  short_description: "Write Korean and English tech blog posts with traceable facts"
+  default_prompt: "Use $tech-blog-writing to write this post in Korean and English from my project's records."

@@ -133,6 +133,12 @@
       "source": "./plugins/plugin-doctor",
       "description": "Diagnose and self-optimize MCP servers, CLIs, and agent skills for lower LLM token usage without breaking safety rules or tests. Scans SKILL.md and references/ load budgets, monolithic docs, live MCP tools/list schemas, pretty-printed CLI JSON, duplicate structuredContent payloads, missing delta/folding paths, and oversized screenshots, then compares before/after snapshots. \"plugin-doctor\", \"토큰 진단\", \"플러그인 닥터\", \"스킬 다이어트\", \"MCP 토큰 절감\", \"자가 개선 점검\"에 사용한다. 과거 세션 모델 선택 연습은 model-fit-review를 쓴다.",
       "category": "productivity"
+    },
+    {
+      "name": "tech-blog-writing",
+      "source": "./plugins/tech-blog-writing",
+      "description": "Use when writing, drafting or editing a technical blog post in Korean, English or both from real engineering work (a release, a debugging session, a design decision, a measurement, agent session logs, commits or a changelog), so that the post has one claim, every number traces to evidence, limits and missed targets are stated, and each language reads as native text instead of a translation. 한국어·영어 기술 블로그 글을 작업 기록(릴리스, 디버깅, 설계 결정, 측정, 에이전트 세션 기록, 커밋, 변경 이력)으로 쓰거나 다듬을 때 사용한다. 개발 문서와 README는 korean-tech-writing, 제품 UI 문구는 korean-product-writing을 쓰고, 문학 창작·광고 문구·법률 문서는 제외한다.",
+      "category": "productivity"
     }
   ]
 }

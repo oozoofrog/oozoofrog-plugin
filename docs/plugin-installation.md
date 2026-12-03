@@ -68,6 +68,15 @@ claude plugin marketplace add oozoofrog/oozoofrog-plugin
 claude plugin install korean-tech-writing@oozoofrog-plugin
 ```
 
+## Tech Blog Writing
+
+`tech-blog-writing@oozoofrog-plugin` 0.1.0은 [기술 블로그 글쓰기 스킬](../plugins/tech-blog-writing/skills/tech-blog-writing/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 1개(`check_parity.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다. 한국어·영어 글의 숫자와 코드를 맞춰 볼 때만 Python 3이 필요합니다.
+
+```sh
+claude plugin marketplace add oozoofrog/oozoofrog-plugin
+claude plugin install tech-blog-writing@oozoofrog-plugin
+```
+
 ## Project Wiki
 
 `project-wiki@oozoofrog-plugin` 0.1.0은 [프로젝트 위키 스킬](../plugins/project-wiki/skills/project-wiki/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 4개(`wiki_init.py`, `wiki_sources.py`, `wiki_lint.py`, `wiki_guides.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다.
