@@ -1,5 +1,10 @@
 # Changelog
 
+## plugin-doctor 0.1.0 & fstack 2.1.0
+
+- Add `plugin-doctor` 0.1.0, a skills-only Plugin for Claude Code and Codex that diagnoses and self-optimizes MCP servers, CLIs, and agent skills for lower LLM token usage without weakening safety rules or tests. Includes a stdlib-only scanner (`scripts/doctor_scan.py`) covering `SKILL.md`/`references/` load budgets, monolithic docs, broken local links, pretty-printed JSON, duplicate `structuredContent` payloads, PNG/Retina captures, optional live stdio MCP `tools/list` probes, and before/after snapshot diffs, backed by unit tests and safety-gate references.
+- Update `fstack` to 2.1.0 by adding [`principle-budget-context-tokens`](plugins/fstack/skills/principle-budget-context-tokens/SKILL.md) (registered in `run-engineering-workflow` and `commands.ko.md`) so context-token budgeting for tools, schemas, and skills is enforced during normal engineering work.
+
 ## hillclimb-orchestrator 0.1.0
 
 Add a skills-only Plugin for Claude Code and Codex that orchestrates Codex (`gpt-6.2-astra`), Claude Fable (`claude-fable-5-2`), and Antigravity workers under a single readable orchestrator across two modes: Mode A (metric hillclimbing with locked eval auditing, Supervisor Scoreboard check-ins, and Moonshot workers) and Mode B (general orchestration for feature delivery, root-cause debugging, refactoring, disjoint parallel fan-outs, and cross-model challenger reviews). Bundles portable prompt/command templates (`references/prompt-templates.md`) and a zero-dependency, read-only Python 3 quota readiness script (`scripts/check-hillclimb-quota.py`) with unit tests covering threshold classification, Fable effective headroom, stale snapshots, and graceful degradation when `orca` or quota mirrors are absent.

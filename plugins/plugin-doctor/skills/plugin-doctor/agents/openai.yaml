@@ -1,0 +1,4 @@
+interface:
+  display_name: "플러그인 닥터"
+  short_description: "MCP·CLI·스킬의 토큰 낭비를 진단하고 안전하게 자가 개선"
+  default_prompt: "$plugin-doctor 이 저장소의 스킬·MCP·CLI 토큰 사용량을 진단하고 우선순위별 개선안을 알려 주세요."

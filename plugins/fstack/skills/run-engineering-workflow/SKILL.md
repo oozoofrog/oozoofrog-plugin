@@ -55,6 +55,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 - **[Make Operations Idempotent](../principle-design-retry-safe-operations/SKILL.md).** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
 - **[Migrate Callers Then Delete Legacy APIs](../principle-migrate-api-callers/SKILL.md).** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
 - **[Separate Before Serializing Shared State](../principle-isolate-shared-writes/SKILL.md).** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
+- **[Budget Context Tokens](../principle-budget-context-tokens/SKILL.md).** Designing, authoring, or auditing MCP tool schemas, CLI outputs, agent skills, or screenshots. Cut always-on schema/doc rent, repeated snapshots, duplicate JSON, and oversized images without weakening safety or coordinate contracts.
 
 **Verification**
 

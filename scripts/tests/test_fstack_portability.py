@@ -16,8 +16,8 @@ SKILLS = PACKAGE / "skills"
 class PortableWorkflows(unittest.TestCase):
     def test_packages_and_local_routes(self):
         sources = list(SKILLS.glob("*/SKILL.md"))
-        self.assertEqual(len(sources), 60)
-        self.assertEqual(len(list(SKILLS.glob("principle-*/SKILL.md"))), 24)
+        self.assertEqual(len(sources), 61)
+        self.assertEqual(len(list(SKILLS.glob("principle-*/SKILL.md"))), 25)
         self.assertEqual(len(list((SKILLS / "run-engineering-workflow/playbooks").glob("*.md"))), 22)
         self.assertEqual(len(list((PACKAGE / "agents").glob("*.md"))), 2)
         for source in sources:
@@ -31,7 +31,7 @@ class PortableWorkflows(unittest.TestCase):
         self.assertEqual(ROOT / entry["source"], PACKAGE)
         for host in ("claude", "codex", "cursor"):
             manifest = json.loads((PACKAGE / f".{host}-plugin/plugin.json").read_text())
-            self.assertEqual(manifest["version"], "2.0.0")
+            self.assertEqual(manifest["version"], "2.1.0")
             self.assertIn(manifest["description"], (SKILLS / "fstack/SKILL.md").read_text())
 
     def test_specialist_index_reaches_every_bundled_workflow(self):

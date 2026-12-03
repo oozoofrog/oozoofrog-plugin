@@ -43,7 +43,7 @@ class PluginDistributionTests(unittest.TestCase):
         self.assertEqual("oozoofrog-plugin", marketplace["name"])
         self.assertEqual("oozoofrog-plugin", marketplace["interface"]["displayName"])
         self.assertEqual(
-            ['swift-intelligence', 'local-ai-studio', 'jev-client', 'korean-product-writing', 'interface-first-design', 'winpilot', 'c4fy', 'refactor', 'high-council-implementation', 'openai-decisions', 'handoff', 'model-advisor', 'model-fit-review', 'apple-app-design-audit', 'review-moment', 'wild-reading-coach-builder', 'fstack', 'project-wiki', 'korean-tech-writing', 'hillclimb-orchestrator'],
+            ['swift-intelligence', 'local-ai-studio', 'jev-client', 'korean-product-writing', 'interface-first-design', 'winpilot', 'c4fy', 'refactor', 'high-council-implementation', 'openai-decisions', 'handoff', 'model-advisor', 'model-fit-review', 'apple-app-design-audit', 'review-moment', 'wild-reading-coach-builder', 'fstack', 'project-wiki', 'korean-tech-writing', 'hillclimb-orchestrator', 'plugin-doctor'],
             [plugin["name"] for plugin in marketplace["plugins"]],
         )
         for entry in marketplace["plugins"]:
@@ -353,6 +353,64 @@ class PluginDistributionTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 for marker in ("/Volumes/", "/Users/", "/home/", "@gmail"):
                     self.assertNotIn(marker, text, (path, marker))
+        for document in source.rglob("*.md"):
+            for target in local_targets(document.read_text(encoding="utf-8")):
+                self.assertTrue((document.parent / target).is_file(), (document, target))
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "tests"],
+            cwd=source, capture_output=True, text=True,
+        )
+        self.assertEqual(0, result.returncode, result.stderr[-2000:])
+
+    def test_plugin_doctor_distribution(self) -> None:
+        from test_document_links import local_targets
+        source = skill_root("plugin-doctor")
+        plugin = REPO_ROOT / "plugins/plugin-doctor"
+        expected = {
+            "SKILL.md",
+            "agents/openai.yaml",
+            "references/checks-and-prescriptions.md",
+            "references/safety-gates.md",
+            "scripts/doctor_scan.py",
+            "tests/test_doctor.py",
+        }
+        self.assertEqual(expected, set(tree_files(source)))
+        self.assertEqual(
+            {".codex-plugin/plugin.json", ".claude-plugin/plugin.json"}
+            | {f"skills/plugin-doctor/{path}" for path in expected},
+            set(tree_files(plugin)),
+        )
+        codex = json.loads((plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual("./skills/", codex["skills"])
+        for key in ("mcpServers", "apps", "hooks"):
+            self.assertNotIn(key, codex)
+        description = (source / "SKILL.md").read_text(encoding="utf-8").split("description: ", 1)[1].splitlines()[0]
+        self.assertEqual(description, codex["description"])
+        self.assertEqual(description, codex["interface"]["longDescription"])
+        self.assertIn(description, (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("plugin-doctor", (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        metadata = {}
+        for line in (source / "agents/openai.yaml").read_text(encoding="utf-8").splitlines():
+            if line.startswith("  ") and ": " in line:
+                key, value = line.strip().split(": ", 1)
+                metadata[key] = json.loads(value)
+        for yaml_key, json_key in (("display_name", "displayName"), ("short_description", "shortDescription")):
+            self.assertEqual(metadata[yaml_key], codex["interface"][json_key])
+        self.assertEqual([metadata["default_prompt"]], codex["interface"]["defaultPrompt"])
+        self.assertIn("$plugin-doctor", metadata["default_prompt"])
+        self.assertLessEqual(len(metadata["default_prompt"]), 128)
+        mode = subprocess.run(
+            ["git", "ls-files", "-s", "plugins/plugin-doctor/skills/plugin-doctor/scripts/doctor_scan.py"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
+        ).stdout.split(" ", 1)[0]
+        if mode:
+            self.assertEqual("100755", mode)
+        for path in plugin.rglob("*"):
+            self.assertFalse(path.is_symlink(), path)
+            if path.is_file() and path.suffix in {".md", ".py", ".json", ".yaml"}:
+                content = path.read_text(encoding="utf-8")
+                for bad in ("/Volumes/", "/Users/", "/home/", "@gmail"):
+                    self.assertNotIn(bad, content, (path, bad))
         for document in source.rglob("*.md"):
             for target in local_targets(document.read_text(encoding="utf-8")):
                 self.assertTrue((document.parent / target).is_file(), (document, target))
