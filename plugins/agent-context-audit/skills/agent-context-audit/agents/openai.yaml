@@ -1,0 +1,4 @@
+interface:
+  display_name: "에이전트 컨텍스트 감사"
+  short_description: "에이전트 산문을 린트·테스트로 치환하고 블라인드 애블레이션으로 검증"
+  default_prompt: "$agent-context-audit 이 저장소의 에이전트용 문서·규칙·스킬을 감사하고 코드·린트 치환안과 애블레이션 계획을 세워 주세요."

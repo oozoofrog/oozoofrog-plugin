@@ -19,7 +19,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use $high-council-implementation to prepare an implementation prompt with the best available high-tier model for my review and choice of implementation model."
+      "Use $high-council-implementation to prepare a reviewed implementation prompt with the best available high-tier model."
     ]
   }
 }

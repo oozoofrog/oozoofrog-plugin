@@ -1,0 +1,25 @@
+{
+  "name": "agent-context-audit",
+  "version": "0.1.0",
+  "description": "Audit unstructured agent-facing text in a repository (AGENTS.md, CLAUDE.md, GEMINI.md, skills, cursor and agent rules, architecture/spec docs), replace mechanically enforceable claims with executable code, types, lints, or tests, and empirically prove via blinded A/B/C ablation which remaining text earns its context window. \"agent-context-audit\", \"에이전트 문서 감사\", \"AGENTS.md 정리\", \"규칙을 린트/테스트로 치환\", \"컨텍스트 애블레이션\"에 사용한다. 규칙을 유지한 채 토큰 포맷만 압축하려면 plugin-doctor를 쓰고, 일반 제품 코드 리팩토링에는 쓰지 않는다.",
+  "author": {
+    "name": "oozoofrog",
+    "url": "https://github.com/oozoofrog"
+  },
+  "skills": "./skills/",
+  "repository": "https://github.com/oozoofrog/oozoofrog-plugin",
+  "interface": {
+    "displayName": "에이전트 컨텍스트 감사",
+    "shortDescription": "에이전트 산문을 린트·테스트로 치환하고 블라인드 애블레이션으로 검증",
+    "longDescription": "Audit unstructured agent-facing text in a repository (AGENTS.md, CLAUDE.md, GEMINI.md, skills, cursor and agent rules, architecture/spec docs), replace mechanically enforceable claims with executable code, types, lints, or tests, and empirically prove via blinded A/B/C ablation which remaining text earns its context window. \"agent-context-audit\", \"에이전트 문서 감사\", \"AGENTS.md 정리\", \"규칙을 린트/테스트로 치환\", \"컨텍스트 애블레이션\"에 사용한다. 규칙을 유지한 채 토큰 포맷만 압축하려면 plugin-doctor를 쓰고, 일반 제품 코드 리팩토링에는 쓰지 않는다.",
+    "developerName": "oozoofrog",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "$agent-context-audit 이 저장소의 에이전트용 문서·규칙·스킬을 감사하고 코드·린트 치환안과 애블레이션 계획을 세워 주세요."
+    ]
+  }
+}

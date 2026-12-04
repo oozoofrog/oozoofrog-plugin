@@ -62,6 +62,7 @@ Each selector ends in `@oozoofrog-plugin`. Links open the skill or its detailed 
 | `hillclimb-orchestrator@oozoofrog-plugin` | [Orchestrate Codex Astra, Claude Fable, or Antigravity workers](plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/SKILL.md) for metric hillclimbing (Mode A) or general feature/debug/refactor/fan-out delivery (Mode B); see [Hillclimb Orchestrator](#hillclimb-orchestrator). |
 | `plugin-doctor@oozoofrog-plugin` | [Diagnose and self-optimize MCP servers, CLIs, and agent skills for lower LLM token usage](plugins/plugin-doctor/skills/plugin-doctor/SKILL.md); see [Plugin Doctor](#plugin-doctor). |
 | `tech-blog-writing@oozoofrog-plugin` | [Technical blog posts in Korean and English](plugins/tech-blog-writing/skills/tech-blog-writing/SKILL.md): Use when writing, drafting or editing a technical blog post in Korean, English or both from real engineering work (a release, a debugging session, a design decision, a measurement, agent session logs, commits or a changelog), so that the post has one claim, every number traces to evidence, limits and missed targets are stated, and each language reads as native text instead of a translation. 한국어·영어 기술 블로그 글을 작업 기록(릴리스, 디버깅, 설계 결정, 측정, 에이전트 세션 기록, 커밋, 변경 이력)으로 쓰거나 다듬을 때 사용한다. 개발 문서와 README는 korean-tech-writing, 제품 UI 문구는 korean-product-writing을 쓰고, 문학 창작·광고 문구·법률 문서는 제외한다. See [Tech Blog Writing](#tech-blog-writing). |
+| `agent-context-audit@oozoofrog-plugin` | [Audit agent-facing repo prose, replace enforceable rules with code/lints/tests, and verify remaining text with blinded A/B/C ablation](plugins/agent-context-audit/skills/agent-context-audit/SKILL.md); see [Agent Context Audit](#agent-context-audit). |
 
 ## Examples
 
@@ -102,6 +103,12 @@ The skill reads Claude Code session logs (`~/.claude/projects/*/*.jsonl`) and, w
 Diagnose and self-optimize MCP servers, CLIs, and agent skills for lower LLM token usage without breaking safety rules or tests. Scans SKILL.md and references/ load budgets, monolithic docs, live MCP tools/list schemas, pretty-printed CLI JSON, duplicate structuredContent payloads, missing delta/folding paths, and oversized screenshots, then compares before/after snapshots. "plugin-doctor", "토큰 진단", "플러그인 닥터", "스킬 다이어트", "MCP 토큰 절감", "자가 개선 점검"에 사용한다. 과거 세션 모델 선택 연습은 model-fit-review를 쓴다.
 
 The bundled standard-library Python scanner (`scripts/doctor_scan.py`) measures skill/reference load budgets, detects common token-waste smells in source files, optionally probes live stdio MCP `tools/list` schemas, and diffs saved before/after JSON snapshots. See [installation](docs/plugin-installation.md#plugin-doctor).
+
+## Agent Context Audit
+
+Audit unstructured agent-facing text in a repository (AGENTS.md, CLAUDE.md, GEMINI.md, skills, cursor and agent rules, architecture/spec docs), replace mechanically enforceable claims with executable code, types, lints, or tests, and empirically prove via blinded A/B/C ablation which remaining text earns its context window. "agent-context-audit", "에이전트 문서 감사", "AGENTS.md 정리", "규칙을 린트/테스트로 치환", "컨텍스트 애블레이션"에 사용한다. 규칙을 유지한 채 토큰 포맷만 압축하려면 plugin-doctor를 쓰고, 일반 제품 코드 리팩토링에는 쓰지 않는다.
+
+The skills-only Plugin works across Claude and Gemini repositories. It bundles two deterministic standard-library Python helpers—`scripts/inventory.py` (measuring `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTEXT.md`, Cursor/agent rules, skills, and architecture/spec Markdown docs) and `scripts/ablation_kit.py` (squashed base repos, transcript leak auditing, code-prioritized blinded diff packets, and pre-registered prune-rule scorecards)—plus [ablation-protocol.md](plugins/agent-context-audit/skills/agent-context-audit/references/ablation-protocol.md) and routing evals (`evals/`). See [installation](docs/plugin-installation.md#agent-context-audit).
 
 ## Local AI Studio
 

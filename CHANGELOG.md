@@ -1,5 +1,10 @@
 # Changelog
 
+## agent-context-audit 0.1.0
+
+- Add `agent-context-audit` 0.1.0, a skills-only Plugin for Claude and Gemini repositories that inventories unstructured agent-facing text (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTEXT.md`, Cursor/agent rules, skills, and architecture/spec Markdown docs), replaces mechanically enforceable claims with executable code, types, lints, or tests before deleting prose (Gate 1), and validates any remaining text via a pre-registered blinded A/B/C ablation protocol with transcript leak audits and a separate judge model (Gate 2). Bundles two stdlib-only Python 3 helpers (`scripts/inventory.py`, `scripts/ablation_kit.py`), unit tests, `references/ablation-protocol.md`, and 8 routing evals (`evals/`).
+- Repository context audit (`scripts/tests/test_repo_invariants.py`): promoted universal checks for symlinks, personal paths/emails, all-plugin local Markdown links, tracked shebang `100755` modes, UI metadata alignment, and `README.md`/`CHANGELOG.md` coverage; pruned redundant prose from `AGENTS.md`, `.github/copilot-instructions.md`, `scripts/CONTEXT.md`, and deleted unused `docs/CONTEXT.md`; aligned legacy UI metadata and `defaultPrompt` lengths for `c4fy`, `high-council-implementation`, `korean-product-writing`, and `swift-intelligence`.
+
 ## plugin-doctor 0.1.2 & tech-blog-writing 0.1.1
 
 Fixes from an independent review of 0.1.1 and 0.1.0.

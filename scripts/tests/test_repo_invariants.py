@@ -1,0 +1,143 @@
+"""Universal repository invariants promoted from agent-facing prose into CI checks."""
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from test_document_links import local_targets
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PLUGINS_ROOT = REPO_ROOT / "plugins"
+TEXT_SUFFIXES = {".md", ".py", ".json", ".yaml", ".yml", ".sh", ".js", ".mjs", ".ts"}
+EXCLUDED_WALK_PARTS = {"node_modules", "__pycache__", ".git", "evidence"}
+EXCLUDED_LINK_PARTS = {"node_modules", "__pycache__", ".git", "evidence", "examples", "evals", "assets"}
+FORBIDDEN_PERSONAL_MARKERS = ("/Users/", "@gmail")
+NON_DIRECT_SCRIPT_SUFFIXES = {".ts"}
+
+
+def parse_openai_yaml(text: str) -> dict[str, str]:
+    metadata: dict[str, str] = {}
+    for line in text.splitlines():
+        if line.startswith("  ") and ": " in line:
+            key, value = line.strip().split(": ", 1)
+            metadata[key] = json.loads(value)
+    return metadata
+
+
+def find_personal_path_violations(root: Path) -> list[tuple[str, str]]:
+    violations: list[tuple[str, str]] = []
+    for path in sorted(root.rglob("*")):
+        rel_parts = path.relative_to(root).parts
+        if any(part in EXCLUDED_WALK_PARTS for part in rel_parts):
+            continue
+        if path.is_symlink() or not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        for marker in FORBIDDEN_PERSONAL_MARKERS:
+            if marker in content:
+                violations.append((path.relative_to(root).as_posix(), marker))
+    return violations
+
+
+def find_broken_skill_links(plugins_root: Path) -> list[tuple[str, str]]:
+    broken: list[tuple[str, str]] = []
+    for document in sorted(plugins_root.glob("*/skills/**/*.md")):
+        rel_parts = document.relative_to(plugins_root).parts
+        if any(part in EXCLUDED_LINK_PARTS for part in rel_parts):
+            continue
+        for target in local_targets(document.read_text(encoding="utf-8", errors="ignore")):
+            if not (document.parent / target).exists():
+                broken.append((document.relative_to(plugins_root).as_posix(), target))
+    return broken
+
+
+class RepositoryInvariantTests(unittest.TestCase):
+    def test_no_symlinks_in_plugins(self) -> None:
+        symlinks = [
+            p.relative_to(REPO_ROOT).as_posix()
+            for p in sorted(PLUGINS_ROOT.rglob("*"))
+            if p.is_symlink()
+        ]
+        self.assertEqual([], symlinks, f"Symlinks are forbidden under plugins/: {symlinks}")
+
+    def test_no_personal_paths_or_emails_in_plugins(self) -> None:
+        violations = find_personal_path_violations(PLUGINS_ROOT)
+        self.assertEqual([], violations, f"Personal path/email markers found: {violations}")
+
+    def test_personal_path_detector_catches_violation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "bad.md").write_text("See /Users/example/file.txt\n", encoding="utf-8")
+            self.assertEqual([("bad.md", "/Users/")], find_personal_path_violations(root))
+
+    def test_all_plugin_skill_markdown_links_resolve(self) -> None:
+        broken = find_broken_skill_links(PLUGINS_ROOT)
+        self.assertEqual([], broken, f"Broken local Markdown links under plugins/*/skills/: {broken}")
+
+    def test_skill_link_detector_catches_broken_link(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill_dir = root / "demo" / "skills" / "demo"
+            skill_dir.mkdir(parents=True)
+            (skill_dir / "SKILL.md").write_text("See [missing](references/nope.md).\n", encoding="utf-8")
+            self.assertEqual(
+                [("demo/skills/demo/SKILL.md", "references/nope.md")],
+                find_broken_skill_links(root),
+            )
+
+    def test_tracked_shebang_scripts_are_executable_in_git_index(self) -> None:
+        output = subprocess.run(
+            ["git", "ls-files", "-s", "plugins"],
+            cwd=REPO_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        non_exec: list[tuple[str, str]] = []
+        for line in output.splitlines():
+            meta, rel = line.split("\t", 1)
+            mode = meta.split()[0]
+            if "/scripts/" not in rel and "/bin/" not in rel:
+                continue
+            path = REPO_ROOT / rel
+            if not path.is_file() or path.suffix.lower() in NON_DIRECT_SCRIPT_SUFFIXES:
+                continue
+            if path.read_bytes().startswith(b"#!") and mode != "100755":
+                non_exec.append((rel, mode))
+        self.assertEqual([], non_exec, f"Tracked shebang scripts must be 100755 in Git index: {non_exec}")
+
+    def test_all_marketplace_plugins_align_ui_metadata_and_catalog(self) -> None:
+        marketplace = json.loads(
+            (REPO_ROOT / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf-8")
+        )
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+        for entry in marketplace["plugins"]:
+            name = entry["name"]
+            with self.subTest(plugin=name):
+                plugin_root = PLUGINS_ROOT / name
+                skill_dir = plugin_root / "skills" / name
+                codex = json.loads((plugin_root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+                yaml_path = skill_dir / "agents" / "openai.yaml"
+                self.assertTrue(yaml_path.is_file(), f"Missing {yaml_path}")
+                metadata = parse_openai_yaml(yaml_path.read_text(encoding="utf-8"))
+                self.assertEqual({"display_name", "short_description", "default_prompt"}, set(metadata))
+
+                iface = codex["interface"]
+                self.assertEqual(metadata["display_name"], iface["displayName"])
+                self.assertEqual(metadata["short_description"], iface["shortDescription"])
+                self.assertIsInstance(iface["defaultPrompt"], list)
+                for prompt in iface["defaultPrompt"]:
+                    self.assertLessEqual(len(prompt), 128)
+                self.assertIn(metadata["default_prompt"], iface["defaultPrompt"])
+
+                self.assertTrue(f"`{name}@oozoofrog-plugin`" in readme, f"Plugin {name} missing from README.md")
+                self.assertTrue(name in changelog, f"Plugin {name} missing from CHANGELOG.md")
+
+
+if __name__ == "__main__":
+    unittest.main()
