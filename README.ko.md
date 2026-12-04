@@ -99,6 +99,10 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 [플러그인 닥터](plugins/plugin-doctor/skills/plugin-doctor/SKILL.md) (`plugin-doctor` 0.1.2)는 MCP 서버, CLI, 에이전트 스킬의 LLM 토큰 사용량을 진단하고 안전 규칙·테스트 계약을 깨지 않고 자가 개선할 수 있게 돕습니다. 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)가 `SKILL.md`·`references/` 로드 예산, 모놀리식 문서, 끊긴 로컬 링크, pretty-printed JSON, `structuredContent` 중복 출력, Retina/PNG 스크린샷 냄새, 선택적 라이브 MCP `tools/list` 스키마를 측정하고 전후 스냅샷 비교표를 출력합니다. [설치](docs/plugin-installation.md#plugin-doctor)를 확인하세요.
 
+## 에이전트 컨텍스트 감사
+
+[에이전트 컨텍스트 감사](plugins/agent-context-audit/skills/agent-context-audit/SKILL.md) (`agent-context-audit` 0.1.0)는 저장소의 비정형 에이전트 문서(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTEXT.md`, 스킬, Cursor·에이전트 규칙, 아키텍처·명세 문서)를 감사해 기계적으로 강제할 수 있는 규칙은 코드·타입·린트·테스트로 먼저 치환하고, 남은 문서는 사전 등록 프룬 규칙과 블라인드 A/B/C 애블레이션으로 컨텍스트 창을 차지할 자격을 검증합니다. 표준 라이브러리 Python 도우미 2종(`scripts/inventory.py`, `scripts/ablation_kit.py`), [블라인드 애블레이션 프로토콜](plugins/agent-context-audit/skills/agent-context-audit/references/ablation-protocol.md), 라우팅 eval(`evals/`)을 포함하며, 규칙을 유지한 채 토큰 포맷만 압축할 때는 `plugin-doctor`를 사용합니다. [설치](docs/plugin-installation.md#agent-context-audit)를 확인하세요.
+
 ## 설치
 
 필요한 Plugin만 선택해 설치합니다. 아래 명령은 해당 변경이 원격 marketplace에 반영된 뒤 사용할 수 있습니다.

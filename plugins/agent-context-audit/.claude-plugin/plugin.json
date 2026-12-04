@@ -1,0 +1,10 @@
+{
+  "name": "agent-context-audit",
+  "version": "0.1.0",
+  "description": "Audit unstructured agent-facing text in a repository (AGENTS.md, CLAUDE.md, GEMINI.md, skills, cursor and agent rules, architecture/spec docs), replace mechanically enforceable claims with executable code, types, lints, or tests, and empirically prove via blinded A/B/C ablation which remaining text earns its context window. \"agent-context-audit\", \"에이전트 문서 감사\", \"AGENTS.md 정리\", \"규칙을 린트/테스트로 치환\", \"컨텍스트 애블레이션\"에 사용한다. 규칙을 유지한 채 토큰 포맷만 압축하려면 plugin-doctor를 쓰고, 일반 제품 코드 리팩토링에는 쓰지 않는다.",
+  "author": {
+    "name": "oozoofrog",
+    "url": "https://github.com/oozoofrog"
+  },
+  "repository": "https://github.com/oozoofrog/oozoofrog-plugin"
+}

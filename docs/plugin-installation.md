@@ -243,6 +243,19 @@ codex plugin add plugin-doctor@oozoofrog-plugin
 
 새 대화에서 `$plugin-doctor`로 호출해 대상 저장소의 토큰 진단(읽기 전용)이나 자가 개선(전후 스냅샷 비교 포함)을 실행합니다.
 
+## Agent Context Audit
+
+`agent-context-audit@oozoofrog-plugin` 0.1.0은 [에이전트 컨텍스트 감사 스킬](../plugins/agent-context-audit/skills/agent-context-audit/SKILL.md), 표준 라이브러리 Python 도우미 2종(`scripts/inventory.py`, `scripts/ablation_kit.py`), [블라인드 애블레이션 프로토콜](../plugins/agent-context-audit/skills/agent-context-audit/references/ablation-protocol.md), 라우팅 eval(`evals/`)을 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다. Claude Code, Codex, Gemini CLI·Antigravity 공용으로 쓸 수 있습니다.
+
+```sh
+claude plugin marketplace add oozoofrog/oozoofrog-plugin
+claude plugin install agent-context-audit@oozoofrog-plugin
+# 또는 Codex
+codex plugin add agent-context-audit@oozoofrog-plugin
+```
+
+Gemini CLI·Antigravity처럼 스킬 디렉터리를 직접 읽는 환경에서는 `plugins/agent-context-audit/skills/agent-context-audit/`를 스킬 검색 경로에 연결해 사용합니다. 기본 진입은 읽기 전용 인벤토리·분류(Phase 1)이며, 산문 삭제(Gate 1)와 A/B/C 애블레이션 실행(Gate 2)은 승인 후 진행합니다.
+
 ## 별도 Mac 자동화 프로젝트
 
 Mac·iOS 시뮬레이터 자동화는 [Mac Pilot](https://github.com/oozoofrog/mac-pilot)에서 설치·개발·배포합니다. 기존 Keychain·프로필·캡처와 사용자 설정은 유지합니다.

@@ -10,7 +10,7 @@
   "repository": "https://github.com/oozoofrog/oozoofrog-plugin",
   "interface": {
     "displayName": "C4fy",
-    "shortDescription": "C1/C2/C3/C4 diagrams with domain colors, type shapes and role icons",
+    "shortDescription": "C1·C2·C3·C4 구조 탐색과 도메인·유형·역할 자동 분류",
     "longDescription": "Create source-backed C4 context, container, component, and code diagrams as standalone HTML with a soft rounded UI, animated C1/C2/C3/C4 drill-down, source details, automatic domain/type/role classification, and SVG/JSON export. Use for C4 architecture maps and hierarchical system explanations, including optional component-level code structure; not for generic flowcharts or sequence diagrams.",
     "developerName": "oozoofrog",
     "category": "Productivity",
@@ -19,7 +19,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use $c4fy to create source-backed C4 context, container, component and optional code diagrams with domain/type/role classification and smooth animated transitions."
+      "$c4fy를 사용해 이 프로젝트의 C4 구조를 소스 근거와 함께 만들고 도메인·유형·역할을 분류한 뒤, C1·C2·C3·C4를 자연스럽게 확대 전환하는 HTML로 보여주세요."
     ]
   }
 }
