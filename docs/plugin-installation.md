@@ -77,6 +77,30 @@ claude plugin marketplace add oozoofrog/oozoofrog-plugin
 claude plugin install tech-blog-writing@oozoofrog-plugin
 ```
 
+## Dev SNS Launch
+
+`dev-sns-launch@oozoofrog-plugin` 0.1.0은 [개발자 SNS 홍보·런칭 스킬](../plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md)과 표준 라이브러리 Python 가드레일 린터(`scripts/sns_guard.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+
+```sh
+claude plugin marketplace add oozoofrog/oozoofrog-plugin
+claude plugin install dev-sns-launch@oozoofrog-plugin
+```
+
+개인 핸들·자산 목록·서브레딧 규칙·JSONL 원장은 공개 저장소가 아닌 `~/.config/dev-sns-launch/profile.json`에 둡니다([예시 파일](../plugins/dev-sns-launch/skills/dev-sns-launch/examples/profile.example.json)).
+
+## Unslop
+
+`unslop@oozoofrog-plugin` 0.1.0은 23개 로캘(`de-CH` 포함 24개 표준 태그)을 지원하는 [다국어 슬롭 검사·교정 스킬](../plugins/unslop/skills/unslop/SKILL.md)과 표준 라이브러리 Python 3 린터(`scripts/unslop_lint.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+
+```sh
+claude plugin marketplace add oozoofrog/oozoofrog-plugin
+claude plugin install unslop@oozoofrog-plugin
+# 또는 Codex
+codex plugin add unslop@oozoofrog-plugin
+```
+
+Cursor에서는 이 저장소의 `.cursor-plugin/marketplace.json`에서 `unslop`을 선택하고, Gemini CLI·Antigravity처럼 스킬 디렉터리를 직접 연결하는 환경에서는 `plugins/unslop/skills/unslop/`을 연결해 사용합니다. 저장소 테스트 통과, 원격 카탈로그 반영, 호스트 설치 및 활성화, 새 세션에서의 스킬 노출은 별도 상태이므로 각 단계를 따로 확인합니다.
+
 ## Project Wiki
 
 `project-wiki@oozoofrog-plugin` 0.1.0은 [프로젝트 위키 스킬](../plugins/project-wiki/skills/project-wiki/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 4개(`wiki_init.py`, `wiki_sources.py`, `wiki_lint.py`, `wiki_guides.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다.

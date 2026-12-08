@@ -1,0 +1,46 @@
+{
+  "timezone": "Asia/Seoul",
+  "ledger_path": "~/.config/dev-sns-launch/ledger.jsonl",
+  "accounts": {
+    "x": {
+      "handle": "@exampledev"
+    },
+    "hn": {
+      "handle": "exampledev",
+      "karma": 25
+    },
+    "geeknews": {
+      "handle": "exampledev"
+    },
+    "reddit": {
+      "handle": "u/exampledev"
+    }
+  },
+  "cooldowns": {
+    "geeknews_show_gn_days": 7,
+    "x_spacing_hours": 4
+  },
+  "thresholds": {
+    "hn_min_karma": 10
+  },
+  "own_assets": [
+    "ExampleApp",
+    "exampledev.dev"
+  ],
+  "subreddits": {
+    "r/iOSProgramming": {
+      "fetched_at": "2026-12-01T00:00:00Z",
+      "promo_days": ["sat"],
+      "max_promo_per_year": 1,
+      "min_help_comments": 10,
+      "min_span_days": 14
+    },
+    "r/SwiftUI": {
+      "fetched_at": "2026-12-01T00:00:00Z",
+      "open_source_only": true,
+      "language": "en",
+      "min_help_comments": 10,
+      "min_span_days": 14
+    }
+  }
+}

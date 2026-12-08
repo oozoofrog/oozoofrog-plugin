@@ -10,6 +10,10 @@ Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Pres
 
 Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
+Rules `3..33` below target English prose (several conflict with non-English orthotypography, including `#3`, `#13`, `#17`, `#19`, and `#33`).
+For non-English or multilingual text, or deterministic linting, apply the `unslop` skill when installed.
+If `unslop` is unavailable, apply only the language-neutral rules (`#5`, `#10`, `#11`, `#15`, `#16`, `#18`, `#20`, `#22`, `#25`, `#27`, `#28`, `#30`, `#32`), strip chatbot or sycophancy residue, and preserve target-language orthotypography and headings.
+
 3. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").
 5. No vague attributions ("experts believe"). Name the source or delete.
 7. No AI vocabulary: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant.

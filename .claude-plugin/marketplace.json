@@ -145,6 +145,18 @@
       "source": "./plugins/agent-context-audit",
       "description": "Audit unstructured agent-facing text in a repository (AGENTS.md, CLAUDE.md, GEMINI.md, skills, cursor and agent rules, architecture/spec docs), replace mechanically enforceable claims with executable code, types, lints, or tests, and empirically prove via blinded A/B/C ablation which remaining text earns its context window. \"agent-context-audit\", \"에이전트 문서 감사\", \"AGENTS.md 정리\", \"규칙을 린트/테스트로 치환\", \"컨텍스트 애블레이션\"에 사용한다. 규칙을 유지한 채 토큰 포맷만 압축하려면 plugin-doctor를 쓰고, 일반 제품 코드 리팩토링에는 쓰지 않는다.",
       "category": "productivity"
+    },
+    {
+      "name": "dev-sns-launch",
+      "source": "./plugins/dev-sns-launch",
+      "description": "Plan, draft, lint, and verify developer SNS launches and community participation across X, Hacker News (Show HN), GeekNews (Show GN), Reddit, Product Hunt, and replies with deterministic preflight/copy/telemetry guardrails. 개발 도구·앱·오픈소스 SNS 홍보(X, Show HN, GeekNews, Reddit, Product Hunt, 댓글 응대)와 쿨다운·9:1 비율·AI 슬롭·사실 검증에 사용한다. 장문 기술 블로그는 tech-blog-writing, 앱스토어 심사는 app-store-release를 쓴다.",
+      "category": "productivity"
+    },
+    {
+      "name": "unslop",
+      "source": "./plugins/unslop",
+      "description": "Audit, deterministically lint, and rewrite AI/agent slop across 23 locales (EN, KO, JA, ZH-CN/TW, DE/DE-CH, FR, ES, PT-BR/PT, IT, RU, PL, NL, SV, AR, FA, HE, TR, HI, ID, VI, TH) using a 3-tier gate (chatbot/sycophancy/workflow residue, locale orthotypography, and co-occurrence syntactic clusters) while preserving facts and intent. 다국어 텍스트·문서·PR·답장의 AI 슬롭 검사, 결정적 린트, 로캘 문장부호·어휘 교정에 사용한다. 한국어 개발 문서 초안 작성은 korean-tech-writing, 제품 UI 문구는 korean-product-writing, 장문 기술 블로그는 tech-blog-writing, 개발자 SNS 홍보는 dev-sns-launch, 저장소 에이전트 규칙 감사는 agent-context-audit을 쓴다.",
+      "category": "productivity"
     }
   ]
 }

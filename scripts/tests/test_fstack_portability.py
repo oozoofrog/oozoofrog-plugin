@@ -31,7 +31,7 @@ class PortableWorkflows(unittest.TestCase):
         self.assertEqual(ROOT / entry["source"], PACKAGE)
         for host in ("claude", "codex", "cursor"):
             manifest = json.loads((PACKAGE / f".{host}-plugin/plugin.json").read_text())
-            self.assertEqual(manifest["version"], "2.1.0")
+            self.assertEqual(manifest["version"], "2.2.0")
             self.assertIn(manifest["description"], (SKILLS / "fstack/SKILL.md").read_text())
 
     def test_specialist_index_reaches_every_bundled_workflow(self):

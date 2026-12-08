@@ -103,6 +103,14 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 [에이전트 컨텍스트 감사](plugins/agent-context-audit/skills/agent-context-audit/SKILL.md) (`agent-context-audit` 0.1.0)는 저장소의 비정형 에이전트 문서(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTEXT.md`, 스킬, Cursor·에이전트 규칙, 아키텍처·명세 문서)를 감사해 기계적으로 강제할 수 있는 규칙은 코드·타입·린트·테스트로 먼저 치환하고, 남은 문서는 사전 등록 프룬 규칙과 블라인드 A/B/C 애블레이션으로 컨텍스트 창을 차지할 자격을 검증합니다. 표준 라이브러리 Python 도우미 2종(`scripts/inventory.py`, `scripts/ablation_kit.py`), [블라인드 애블레이션 프로토콜](plugins/agent-context-audit/skills/agent-context-audit/references/ablation-protocol.md), 라우팅 eval(`evals/`)을 포함하며, 규칙을 유지한 채 토큰 포맷만 압축할 때는 `plugin-doctor`를 사용합니다. [설치](docs/plugin-installation.md#agent-context-audit)를 확인하세요.
 
+## 개발자 SNS 홍보·런칭
+
+[개발자 SNS 홍보·런칭](plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md) (`dev-sns-launch` 0.1.0)는 개발 도구·앱·오픈소스의 X, Hacker News(Show HN), GeekNews(Show GN), Reddit, Product Hunt 홍보와 댓글 응대를 실전 가드레일과 함께 처리합니다. 개인 계정·자산·서브레딧 규칙·JSONL 캠페인 원장은 공개 플러그인 밖의 로컬 프로필(`~/.config/dev-sns-launch/profile.json`)로 분리하고, 표준 라이브러리 Python 린터(`scripts/sns_guard.py`)로 쿨다운·9:1 비율·서브레딧 워밍업/요일 제한·X 가중 글자 수·Show HN formatdoc·한영 AI 슬롭·사실 버전/가격 드리프트·명시적 초안 승인·게시 후 `[dead]`/`[removed]` 및 X 스팸 답글 펼침 여부를 기계적으로 검증합니다. [설치](docs/plugin-installation.md#dev-sns-launch)를 확인하세요.
+
+## Unslop
+
+[Unslop](plugins/unslop/skills/unslop/SKILL.md) (`unslop` 0.1.0)은 23개 로캘(스위스 독일어 `de-CH` 포함 24개 표준 태그)의 텍스트·문서·PR·답장에서 AI 및 에이전트 슬롭을 3단 계층으로 검사·린트·교정합니다. 표준 라이브러리만 쓰는 Python 3 린터(`scripts/unslop_lint.py`)는 코드 펜스·인라인 코드·URL·PR 인용 블록(`>`, `<details>`)을 마스킹한 뒤 1단(챗봇 잔재·아첨 도입·이모지/굵은 콜론 불릿·에이전트 트레일러·비영어 PR의 영어 헤딩 누수·diff 대비 비대화·기대 언어 덮어쓰기), 2단(로캘×매체 문장부호·`zh-TW` 대륙 용어·`fa` 반공백 ZWNJ 탈락·`fr` 문장부호 공백·`de`/`de-CH` 대시와 `ß`·`ar` 라틴 문장부호·`pt-BR`/`pt-PT` 일관성), 3단(공존·밀도 기반 구문/LexA 클러스터)을 순서대로 점검하며, 단일 격식어만으로 비원어민 문장을 오탐하지 않습니다. 한국어 개발 문서 작성(`korean-tech-writing`), UI 문구(`korean-product-writing`), 기술 블로그(`tech-blog-writing`), SNS 홍보(`dev-sns-launch`), 에이전트 규칙 감사(`agent-context-audit`)와 역할을 분리합니다. [설치 안내](docs/plugin-installation.md#unslop)를 확인하세요.
+
 ## 설치
 
 필요한 Plugin만 선택해 설치합니다. 아래 명령은 해당 변경이 원격 marketplace에 반영된 뒤 사용할 수 있습니다.

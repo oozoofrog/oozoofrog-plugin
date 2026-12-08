@@ -1,0 +1,10 @@
+{
+  "name": "dev-sns-launch",
+  "version": "0.1.0",
+  "description": "Plan, draft, lint, and verify developer SNS launches and community participation across X, Hacker News (Show HN), GeekNews (Show GN), Reddit, Product Hunt, and replies with deterministic preflight/copy/telemetry guardrails. 개발 도구·앱·오픈소스 SNS 홍보(X, Show HN, GeekNews, Reddit, Product Hunt, 댓글 응대)와 쿨다운·9:1 비율·AI 슬롭·사실 검증에 사용한다. 장문 기술 블로그는 tech-blog-writing, 앱스토어 심사는 app-store-release를 쓴다.",
+  "author": {
+    "name": "oozoofrog",
+    "url": "https://github.com/oozoofrog"
+  },
+  "repository": "https://github.com/oozoofrog/oozoofrog-plugin"
+}

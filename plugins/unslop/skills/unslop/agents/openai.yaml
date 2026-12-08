@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unslop"
+  short_description: "Multilingual AI-slop linter and prose editor (23 locales)"
+  default_prompt: "$unslop 이 문서의 AI 슬롭과 로캘 문장부호를 검사하고 사실을 유지한 채 다듬어 주세요."

@@ -1,0 +1,490 @@
+"""Unit tests for dev-sns-launch sns_guard.py mechanical guardrails."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPT_DIR))
+
+import sns_guard  # noqa: E402
+
+
+BASE_NOW = datetime(2026, 12, 12, 12, 0, 0, tzinfo=timezone.utc)  # Saturday UTC
+
+
+def sample_profile() -> dict:
+    return {
+        "timezone": "Asia/Seoul",
+        "accounts": {
+            "x": {"handle": "@exampledev"},
+            "hn": {"handle": "exampledev", "karma": 25},
+            "reddit": {"handle": "u/exampledev"},
+            "geeknews": {"handle": "exampledev"},
+        },
+        "cooldowns": {
+            "geeknews_show_gn_days": 7,
+            "x_spacing_hours": 4,
+        },
+        "thresholds": {
+            "hn_min_karma": 10,
+        },
+        "own_assets": ["ExampleApp", "exampledev.dev", "Focus", "id123456789"],
+        "subreddits": {
+            "r/iOSProgramming": {
+                "fetched_at": "2026-12-01T00:00:00Z",
+                "promo_days": ["sat"],
+                "timezone": "Asia/Seoul",
+                "max_promo_per_year": 1,
+                "min_help_comments": 10,
+                "min_span_days": 14,
+            },
+            "r/SwiftUI": {
+                "fetched_at": "2026-12-01T00:00:00Z",
+                "open_source_only": True,
+                "language": "en",
+                "min_help_comments": 10,
+                "min_span_days": 14,
+            },
+        },
+    }
+
+
+def ten_visible_help_entries(sub: str, now: datetime) -> list[dict]:
+    return [
+        {
+            "date": (now - timedelta(days=20 - i * 2)).isoformat(),
+            "platform": "reddit",
+            "community": sub,
+            "kind": "help",
+            "status": "visible",
+        }
+        for i in range(10)
+    ]
+
+
+class PreflightTests(unittest.TestCase):
+    def test_account_mismatch_blocks(self) -> None:
+        res = sns_guard.check_preflight(
+            platform="reddit",
+            kind="help",
+            community="r/SwiftUI",
+            profile=sample_profile(),
+            ledger=[],
+            now=BASE_NOW,
+            signed_in_handle="u/throwaway99",
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("Account mismatch" in e for e in res["errors"]))
+
+    def test_geeknews_cooldown_counts_removed_submissions_and_blocks_bypass(self) -> None:
+        ledger = [
+            {
+                "date": (BASE_NOW - timedelta(days=1)).isoformat(),
+                "platform": "geeknews",
+                "kind": "promo",
+                "status": "removed",
+            }
+        ]
+        res = sns_guard.check_preflight(
+            platform="geeknews",
+            kind="promo",
+            community=None,
+            profile=sample_profile(),
+            ledger=ledger,
+            now=BASE_NOW,
+            general_news_bypass=True,
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("code=216" in e for e in res["errors"]))
+        self.assertTrue(any("general-news bypass" in e for e in res["errors"]))
+
+    def test_x_spacing_gate(self) -> None:
+        ledger = [
+            {"date": (BASE_NOW - timedelta(hours=2)).isoformat(), "platform": "x", "kind": "promo", "status": "removed"}
+        ]
+        res = sns_guard.check_preflight(
+            platform="x", kind="promo", community=None, profile=sample_profile(), ledger=ledger, now=BASE_NOW
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("X spacing gate" in e for e in res["errors"]))
+
+    def test_hn_low_karma_and_delete_resubmit_block(self) -> None:
+        res = sns_guard.check_preflight(
+            platform="hn",
+            kind="promo",
+            community=None,
+            profile=sample_profile(),
+            ledger=[],
+            now=BASE_NOW,
+            hn_karma=1,
+            delete_and_resubmit=True,
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("HN low-karma gate" in e for e in res["errors"]))
+        self.assertTrue(any("Delete-and-resubmit" in e for e in res["errors"]))
+
+    def test_reddit_promo_requires_community_and_respects_timezone(self) -> None:
+        # Missing community must fail even with 10 visible help comments
+        res_no_sub = sns_guard.check_preflight(
+            platform="reddit",
+            kind="promo",
+            community=None,
+            profile=sample_profile(),
+            ledger=ten_visible_help_entries("r/iOSProgramming", BASE_NOW),
+            now=BASE_NOW,
+        )
+        self.assertFalse(res_no_sub["ok"])
+        self.assertTrue(any("requires --community" in e for e in res_no_sub["errors"]))
+
+        # Friday 23:30 UTC == Saturday 08:30 KST -> allowed in Asia/Seoul Saturday-only sub
+        fri_utc_sat_kst = datetime(2026, 12, 11, 23, 30, 0, tzinfo=timezone.utc)
+        res_kst = sns_guard.check_preflight(
+            platform="reddit",
+            kind="promo",
+            community="r/iOSProgramming",
+            profile=sample_profile(),
+            ledger=ten_visible_help_entries("r/iOSProgramming", fri_utc_sat_kst),
+            now=fri_utc_sat_kst,
+            signed_in_handle="u/exampledev",
+        )
+        self.assertTrue(res_kst["ok"], res_kst)
+
+    def test_reddit_9_to_1_excludes_removed_and_enforces_sub_rules(self) -> None:
+        ledger = ten_visible_help_entries("r/iOSProgramming", BASE_NOW)
+        ledger[0]["status"] = "removed"
+        res = sns_guard.check_preflight(
+            platform="reddit",
+            kind="promo",
+            community="r/iOSProgramming",
+            profile=sample_profile(),
+            ledger=ledger,
+            now=BASE_NOW,
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("warmup gate" in e for e in res["errors"]))
+
+        sunday = BASE_NOW + timedelta(days=1)
+        res_sun = sns_guard.check_preflight(
+            platform="reddit",
+            kind="promo",
+            community="r/iOSProgramming",
+            profile=sample_profile(),
+            ledger=ten_visible_help_entries("r/iOSProgramming", sunday),
+            now=sunday,
+        )
+        self.assertFalse(res_sun["ok"])
+        self.assertTrue(any("promo allowed only on ['sat']" in e for e in res_sun["errors"]))
+
+    def test_reddit_stale_rules_and_oss_gate(self) -> None:
+        prof = sample_profile()
+        prof["subreddits"]["r/SwiftUI"]["fetched_at"] = "2026-10-01T00:00:00Z"
+        res = sns_guard.check_preflight(
+            platform="reddit",
+            kind="promo",
+            community="r/SwiftUI",
+            profile=prof,
+            ledger=ten_visible_help_entries("r/SwiftUI", BASE_NOW),
+            now=BASE_NOW,
+            is_open_source=False,
+            language="ko",
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("stale" in e for e in res["errors"]))
+        self.assertTrue(any("open-source" in e for e in res["errors"]))
+        self.assertTrue(any("language=en" in e for e in res["errors"]))
+
+
+class DraftLintTests(unittest.TestCase):
+    def test_approval_gate_requires_matching_draft_id(self) -> None:
+        draft = {
+            "draft_id": "d-101",
+            "platform": "x",
+            "kind": "promo",
+            "language": "ko",
+            "body": "SwiftPM 0.2.0 릴리스에서 HTML 파싱 속도를 28% 줄였습니다.",
+            "facts": {"version": "0.2.0", "verified_at": "2026-12-12T10:00:00Z"},
+            "owner_approved": True,
+            "approved_at": "2026-12-12T10:05:00Z",
+            "approved_draft_id": "d-999",
+        }
+        res = sns_guard.check_draft(draft, sample_profile(), require_approval=True)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("approved_draft_id" in e for e in res["errors"]))
+
+        draft["approved_draft_id"] = "d-101"
+        res_ok = sns_guard.check_draft(draft, sample_profile(), require_approval=True)
+        self.assertTrue(res_ok["ok"], res_ok)
+
+    def test_x_weighted_length_arrows_zwj_and_thread_rules(self) -> None:
+        self.assertEqual(20, sns_guard.x_weighted_length("→" * 10))
+        # ZWJ family emoji cluster should count as 2, not 8
+        self.assertEqual(2, sns_guard.x_weighted_length("👨‍👩‍👧‍👦"))
+
+        draft = {
+            "platform": "x",
+            "kind": "promo",
+            "language": "ko",
+            "posts": [
+                "[1/2] 링크 포함 첫 글 https://example.com #swift #ios #mac",
+                "[3/2] " + ("가" * 145),
+            ],
+            "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res = sns_guard.check_draft(draft, sample_profile())
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("hashtags" in e for e in res["errors"]))
+        self.assertTrue(any("numbering continuity" in e for e in res["errors"]))
+        self.assertTrue(any("exceeds 280 weighted chars" in e for e in res["errors"]))
+        self.assertTrue(any("move links to a reply" in w for w in res["warnings"]))
+
+    def test_show_hn_title_and_formatdoc_rules(self) -> None:
+        bad = {
+            "platform": "hn",
+            "kind": "promo",
+            "language": "en",
+            "title": "My Revolutionary 10x Parser!",
+            "first_comment": "# Heading\nCheck **bold** and [docs](https://example.com) and `code`.",
+            "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res = sns_guard.check_draft(bad, sample_profile())
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("Show HN:" in e for e in res["errors"]))
+        self.assertTrue(any("**bold**" in e for e in res["errors"]))
+        self.assertTrue(any("[text](url)" in e for e in res["errors"]))
+        self.assertTrue(any("backticks" in e for e in res["errors"]))
+        self.assertTrue(any("# headings" in e for e in res["errors"]))
+
+        good = {
+            "platform": "hn",
+            "kind": "promo",
+            "language": "en",
+            "title": "Show HN: Pure-Swift HTML readability parser with DOM tests",
+            "first_comment": "Built this for offline reading on iOS. Plain URL: https://example.com\n\n*Trade-off*: slower than libxml2 on 5MB files.",
+            "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res_ok = sns_guard.check_draft(good, sample_profile())
+        self.assertTrue(res_ok["ok"], res_ok)
+
+    def test_repro_help_draft_passes_and_non_reddit_help_enforced(self) -> None:
+        # Legitimate repro help phrasing ("I built a small repro in my app... Check out Apple docs")
+        # and word-boundary check ("focused" must NOT trigger own_asset "Focus"),
+        # plus "robust"/"leverage" are warnings not errors.
+        good_help = {
+            "platform": "reddit",
+            "kind": "help",
+            "language": "en",
+            "question_age_hours": 12,
+            "body": "I built a small repro in my app and stayed focused on the crash. Check out the Apple docs for a more robust layout pass.",
+            "evidence": ["ReproApp/ContentView.swift:42"],
+        }
+        res_ok = sns_guard.check_draft(good_help, sample_profile())
+        self.assertTrue(res_ok["ok"], res_ok)
+        self.assertTrue(any("Possible self-promo phrasing" in w for w in res_ok["warnings"]))
+        self.assertTrue(any("Possible English buzzword" in w for w in res_ok["warnings"]))
+
+        # Stack Overflow help draft must enforce self-promo, own_assets, evidence, and stale age
+        bad_so = {
+            "platform": "stackoverflow",
+            "kind": "help",
+            "language": "en",
+            "question_age_hours": 72,
+            "has_existing_good_answer": True,
+            "body": "Great question! Use ExampleApp https://apps.apple.com/app/id123456789?utm_source=so and please upvote!",
+            "evidence": [],
+        }
+        res_so = sns_guard.check_draft(bad_so, sample_profile())
+        self.assertFalse(res_so["ok"])
+        joined = "\n".join(res_so["errors"])
+        self.assertIn("Duplicate check", joined)
+        self.assertIn("Stale question candidate", joined)
+        self.assertIn("Vote/engagement solicitation", joined)
+        self.assertIn("Self-promotion red-line", joined)
+        self.assertIn("own asset", joined)
+        self.assertIn("English AI-slop", joined)
+        self.assertIn("Evidence gate", joined)
+
+    def test_version_and_price_fact_binding_normalization(self) -> None:
+        # Leading 'v', OS version in body, and '$4.99' vs '4.99' should not false-positive
+        good = {
+            "platform": "x",
+            "kind": "promo",
+            "language": "en",
+            "body": "Swiftail v1.2.3 for iOS 17.0.1 is out for $4.99.",
+            "facts": {
+                "product_name": "Swiftail",
+                "version": "v1.2.3",
+                "price": "4.99",
+                "verified_at": "2026-12-12T10:00:00Z",
+            },
+        }
+        res_ok = sns_guard.check_draft(good, sample_profile())
+        self.assertTrue(res_ok["ok"], res_ok)
+
+        # Actual drift on product version or price must still fail
+        bad = {
+            "platform": "x",
+            "kind": "promo",
+            "language": "en",
+            "body": "Swiftail v1.2.0 for iOS 17.0.1 is out for $9.99.",
+            "facts": {
+                "product_name": "Swiftail",
+                "version": "v1.2.3",
+                "price": "4.99",
+                "verified_at": "2026-12-12T10:00:00Z",
+            },
+        }
+        res_bad = sns_guard.check_draft(bad, sample_profile())
+        self.assertFalse(res_bad["ok"])
+        joined = "\n".join(res_bad["errors"])
+        self.assertIn("version drift", joined)
+        self.assertIn("price drift", joined)
+
+    def test_korean_slop_and_reply_tone(self) -> None:
+        bad_ko = {
+            "platform": "geeknews",
+            "kind": "promo",
+            "language": "ko",
+            "body": "버전 0.1.0 배포. 기존 도구가 발목을 잡았습니다. " + ("설명 " * 40),
+            "sections": {"what_was_built": True, "technical_tradeoffs": False, "honest_limits": True},
+            "facts": {"version": "0.2.0", "verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res = sns_guard.check_draft(bad_ko, sample_profile())
+        self.assertFalse(res["ok"])
+        joined = "\n".join(res["errors"])
+        self.assertIn("Korean AI-slop", joined)
+        self.assertIn("technical_tradeoffs", joined)
+        self.assertIn("version drift", joined)
+
+        bad_reply = {
+            "platform": "reply",
+            "kind": "help",
+            "language": "ko",
+            "body": "감사합니다! 😊 「FrolothHTML」 링크입니다 https://example.com",
+        }
+        res_reply = sns_guard.check_draft(bad_reply, sample_profile())
+        self.assertFalse(res_reply["ok"])
+        joined_r = "\n".join(res_reply["errors"])
+        self.assertIn("emojis", joined_r)
+        self.assertIn("decorative brackets", joined_r)
+        self.assertIn("unsolicited promo URL", joined_r)
+
+    def test_language_neutral_structural_checks_apply_to_ko_and_ja(self) -> None:
+        ko_bad = {
+            "platform": "geeknews",
+            "kind": "promo",
+            "language": "ko",
+            "body": (
+                "버전 0.2.0 출시—측정 기반—검증 완료—변경 요약.\n\n"
+                "- **속도:** 빠릅니다.\n"
+                "🚀 바로 실행 가능합니다.\n"
+            )
+            + ("설명 " * 40),
+            "sections": {"what_was_built": True, "technical_tradeoffs": True, "honest_limits": True},
+            "facts": {"version": "0.2.0", "verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res_ko = sns_guard.check_draft(ko_bad, sample_profile())
+        self.assertFalse(res_ko["ok"])
+        self.assertTrue(any("Emoji bullets" in e for e in res_ko["errors"]), res_ko)
+        self.assertTrue(any("em-dash density" in w for w in res_ko["warnings"]), res_ko)
+        self.assertTrue(any("Bolded mini-headers" in w for w in res_ko["warnings"]), res_ko)
+
+        ja_bad = {
+            "platform": "x",
+            "kind": "promo",
+            "language": "ja",
+            "body": "リリース—高速—安全—検証済み\n- **速度:** 向上\n🚀 公開",
+            "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res_ja = sns_guard.check_draft(ja_bad, sample_profile())
+        self.assertFalse(res_ja["ok"])
+        self.assertTrue(any("Emoji bullets" in e for e in res_ja["errors"]), res_ja)
+        self.assertTrue(any("em-dash density" in w for w in res_ja["warnings"]), res_ja)
+        self.assertTrue(any("Bolded mini-headers" in w for w in res_ja["warnings"]), res_ja)
+
+        ko_clean = {
+            "platform": "x",
+            "kind": "promo",
+            "language": "ko",
+            "body": "v0.2.0 릴리스에서 파싱 속도를 28% 개선했습니다.",
+            "facts": {"version": "0.2.0", "verified_at": "2026-12-12T10:00:00Z"},
+        }
+        res_clean = sns_guard.check_draft(ko_clean, sample_profile())
+        self.assertTrue(res_clean["ok"], res_clean)
+        self.assertEqual([], res_clean["warnings"])
+
+
+class PostPublishTests(unittest.TestCase):
+    def test_captcha_dead_and_x_spam_replies_checks(self) -> None:
+        # Normal page mentioning recaptcha script alone should not false-positive
+        normal_page = {
+            "platform": "reddit",
+            "html_snippet": "<script src='https://www.google.com/recaptcha/api.js'></script>",
+            "html_bytes": 55000,
+            "visibility_status": "live",
+        }
+        self.assertTrue(sns_guard.check_postpublish(normal_page)["ok"])
+
+        bad = {
+            "platform": "reddit",
+            "html_snippet": "<html>Prove your humanity <div class='g-recaptcha'></div></html>",
+            "html_bytes": 8192,
+            "visibility_status": "removed",
+        }
+        res = sns_guard.check_postpublish(bad)
+        self.assertFalse(res["ok"])
+        joined = "\n".join(res["errors"])
+        self.assertIn("Challenge/CAPTCHA", joined)
+        self.assertIn("8192 bytes", joined)
+        self.assertIn("visibility is 'removed'", joined)
+
+        x_bad = {
+            "platform": "x",
+            "visibility_status": "live",
+            "telemetry_48h": {"impressions": 219, "reply_count": 0, "spam_replies_expanded": False},
+        }
+        res_x = sns_guard.check_postpublish(x_bad)
+        self.assertFalse(res_x["ok"])
+        self.assertTrue(any("spam_replies_expanded=true" in e for e in res_x["errors"]))
+
+        x_ok = {
+            "platform": "x",
+            "visibility_status": "live",
+            "telemetry_48h": {"impressions": 219, "reply_count": 0, "spam_replies_expanded": True},
+        }
+        self.assertTrue(sns_guard.check_postpublish(x_ok)["ok"])
+
+
+class CLISmokeTests(unittest.TestCase):
+    def test_cli_check_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            draft_path = Path(tmp) / "draft.json"
+            draft_path.write_text(
+                json.dumps(
+                    {
+                        "platform": "hn",
+                        "kind": "promo",
+                        "language": "en",
+                        "title": "Show HN: Fast Swift HTML parser",
+                        "first_comment": "Built for offline reading. https://example.com",
+                        "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT_DIR / "sns_guard.py"), "check", str(draft_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

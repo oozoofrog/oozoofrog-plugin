@@ -44,12 +44,20 @@ def find_personal_path_violations(root: Path) -> list[tuple[str, str]]:
 
 def find_broken_skill_links(plugins_root: Path) -> list[tuple[str, str]]:
     broken: list[tuple[str, str]] = []
+    resolved_root = plugins_root.resolve()
     for document in sorted(plugins_root.glob("*/skills/**/*.md")):
         rel_parts = document.relative_to(plugins_root).parts
         if any(part in EXCLUDED_LINK_PARTS for part in rel_parts):
             continue
+        plugin_root = (resolved_root / rel_parts[0]).resolve()
         for target in local_targets(document.read_text(encoding="utf-8", errors="ignore")):
-            if not (document.parent / target).exists():
+            resolved = (document.parent / target).resolve()
+            try:
+                resolved.relative_to(plugin_root)
+                within_plugin = True
+            except ValueError:
+                within_plugin = False
+            if not within_plugin or not resolved.exists():
                 broken.append((document.relative_to(plugins_root).as_posix(), target))
     return broken
 
@@ -85,6 +93,23 @@ class RepositoryInvariantTests(unittest.TestCase):
             (skill_dir / "SKILL.md").write_text("See [missing](references/nope.md).\n", encoding="utf-8")
             self.assertEqual(
                 [("demo/skills/demo/SKILL.md", "references/nope.md")],
+                find_broken_skill_links(root),
+            )
+
+    def test_skill_link_detector_catches_cross_plugin_escape(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            alpha_dir = root / "alpha" / "skills" / "alpha"
+            beta_dir = root / "beta" / "skills" / "beta"
+            alpha_dir.mkdir(parents=True)
+            beta_dir.mkdir(parents=True)
+            (beta_dir / "SKILL.md").write_text("# Beta\n", encoding="utf-8")
+            (alpha_dir / "SKILL.md").write_text(
+                "See [other](../../../beta/skills/beta/SKILL.md).\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                [("alpha/skills/alpha/SKILL.md", "../../../beta/skills/beta/SKILL.md")],
                 find_broken_skill_links(root),
             )
 
