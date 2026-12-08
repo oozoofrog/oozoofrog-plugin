@@ -90,7 +90,7 @@ claude plugin install dev-sns-launch@oozoofrog-plugin
 
 ## Unslop
 
-`unslop@oozoofrog-plugin` 0.1.0은 23개 로캘(`de-CH` 포함 24개 표준 태그)을 지원하는 [다국어 슬롭 검사·교정 스킬](../plugins/unslop/skills/unslop/SKILL.md)과 표준 라이브러리 Python 3 린터(`scripts/unslop_lint.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+`unslop@oozoofrog-plugin` 0.2.0은 23개 로캘(`de-CH` 포함 24개 표준 태그)을 지원하는 [다국어 슬롭 검사·교정 스킬](../plugins/unslop/skills/unslop/SKILL.md)과 표준 라이브러리 Python 3 린터(`scripts/unslop_lint.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin

@@ -1,5 +1,9 @@
 # Changelog
 
+## unslop 0.2.0
+
+- Add 4 multilingual Tier-1 self-explanatory meta-information rules to [`unslop_lint.py`](plugins/unslop/skills/unslop/scripts/unslop_lint.py), [`SKILL.md`](plugins/unslop/skills/unslop/SKILL.md), and [`tiers-and-workflow.md`](plugins/unslop/skills/unslop/references/tiers-and-workflow.md): `T1_META_PREAMBLE_WRAPPER` (process/edit wrappers such as `"Here is the revised version:"` or `"요청하신 톤에 맞춰 작성했습니다"`), `T1_SELF_EXPLANATORY_META_BLOCK` (unsolicited reading-time, target-audience, SEO, and method banners while preserving normal tech-doc keys like `Purpose:`/`Scope:`/`Status:`/`Version:`), `T1_META_FRAMING_LABEL` (`TL;DR`/`핵심 요약`/pacing-theater transitions), and `T1_META_PLACEHOLDER` (`[Insert ... here]`, `[여기에 ... 삽입]`, `[TODO: ...]`, `(약 N분 소요)`). Added regression tests in [`test_unslop_lint.py`](plugins/unslop/skills/unslop/tests/test_unslop_lint.py) and a 13th routing eval (`route-strip-self-meta-ko`).
+
 ## unslop 0.1.0 & fstack 2.2.0
 
 - Add `unslop` 0.1.0, a standalone multilingual AI-slop audit, deterministic linter, and prose rewrite plugin covering 23 locales across 24 canonical tags (`en`, `ko`, `ja`, `zh-CN`, `zh-TW`, `de`, `de-CH`, `fr`, `es`, `pt-BR`, `pt-PT`, `it`, `ru`, `pl`, `nl`, `sv`, `ar`, `fa`, `he`, `tr`, `hi`, `id`, `vi`, `th`). Includes a lean `SKILL.md`, 4 progressive `references/` files (`tiers-and-workflow.md`, `locales-cjk-and-se-asia.md`, `locales-europe.md`, `locales-mena-and-south-asia.md`), a stdlib-only Python 3 linter (`scripts/unslop_lint.py`) with Markdown/blockquote masking and 3-tier co-occurrence gating, unit/CLI tests (`tests/test_unslop_lint.py`), 12 routing evals (`evals/`), and `.cursor-plugin/` marketplace support.

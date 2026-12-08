@@ -288,6 +288,106 @@ PR_ENGLISH_HEADING_RE = re.compile(
     r"Blast[ \t]+Radius|Trade-?offs?)[ \t]*$"
 )
 
+META_PREAMBLE_WRAPPER_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"(?i)\b(?:here is (?:the |a )?(?:revised|updated|rewritten|polished|cleaned(?:-up)?|final) "
+        r"(?:version|draft|article|post|copy|text|email|message)|"
+        r"below is (?:the |a )?(?:revised|updated|rewritten|polished|final) "
+        r"(?:version|draft|article|post|text)|"
+        r"i have (?:revised|rewritten|edited|updated|polished) (?:the |this )?"
+        r"(?:text|draft|article|post|document)|"
+        r"(?:as requested|per your (?:request|instructions)),\s*(?:here is|below is|i have))\b"
+    ),
+    re.compile(
+        r"(?:(?:요청하신|말씀하신|지시하신)\s*(?:대로|내용을\s*바탕으로|톤에\s*맞춰|방향에\s*맞춰)?\s*"
+        r"(?:초안|수정본|글|문서|답장|버전)?(?:을|를)?\s*(?:작성|정리|다듬|수정|준비)"
+        r"(?:했습니다|해\s*드렸습니다|해\s*보았습니다)|"
+        r"(?:아래는|다음은)\s*(?:요청하신|수정된|다듬은|완성된)\s*(?:글|초안|문서|수정본|버전|답장)(?:입니다|이에요)|"
+        r"(?:AI\s*슬롭|번역투|군더더기)(?:을|를)\s*(?:제거|정리)(?:하고|해)\s*"
+        r"(?:자연스럽게|깔끔하게)?\s*(?:다듬|수정)(?:었습니다|했습니다))"
+    ),
+    re.compile(
+        r"(?:(?:ご要望|ご指示)(?:に沿って|に合わせて|に基づき)(?:作成|修正|執筆|編集)しました|"
+        r"(?:以下は|こちらが)(?:修正後|改訂版|ご要望の)(?:文章|記事|ドラフト|原稿)です|"
+        r"(?:以下是|下面是)(?:为您|為您|根据您的要求|根據您的要求|修改后|修改後|整理后|整理後|润色后|潤飾後){1,2}的?"
+        r"(?:版本|草稿|文章|正文|内容|內容)|"
+        r"(?:已按|已根据|已根據)(?:您的)?要求(?:修改|调整|調整|去除AI|润色|潤飾))"
+    ),
+    re.compile(
+        r"(?i)(?:hier ist (?:die |der )?(?:überarbeitete|aktualisierte|angepasste|gewünschte) "
+        r"(?:fassung|version|entwurf|text|artikel)|"
+        r"ich habe den text (?:wie gewünscht|entsprechend) (?:überarbeitet|angepasst)|"
+        r"voici la (?:version|rédaction) (?:révisée|corrigée|mise à jour|demandée)|"
+        r"ci-dessous le (?:brouillon|texte|article) demandé|"
+        r"j['’]ai (?:révisé|adapté|corrigé) le texte (?:selon vos consignes|comme demandé)|"
+        r"aquí tienes la versión revisada|aqui está a versão revisada|ecco la versione rivista|"
+        r"вот переработанная версия|oto poprawiona wersja|hier is de herziene versie|"
+        r"här är den reviderade versionen|إليك النسخة المنقحة|در ادامه نسخه ویرایش‌شده|"
+        r"הנה הגרסה הערוכה|işte düzenlenmiş sürüm|यहाँ संशोधित संस्करण है|"
+        r"berikut versi yang telah diperbaiki|dưới đây là phiên bản đã chỉnh sửa|"
+        r"นี่คือฉบับที่ปรับแก้แล้ว)"
+    ),
+    re.compile(
+        r"(?im)^[ \t]{0,3}(?:#{1,4}[ \t]+|\*\*)(?:Key changes made|What I changed|"
+        r"Summary of changes made|Notes on (?:this draft|edits|tone)|"
+        r"수정\s*내역|편집\s*노트|편집\s*메모|작성\s*의도|적용한\s*원칙|톤\s*안내|"
+        r"主な変更点|編集メモ|執筆ノート|修改说明|修改說明|编辑说明|編輯說明|写作说明|寫作說明|"
+        r"Wichtigste Änderungen|Hinweise zur Bearbeitung|Modifications apportées|Notes de rédaction)"
+        r"(?:\*\*)?[ \t]*[:：]?[ \t]*$"
+    ),
+)
+
+SELF_EXPLANATORY_META_BLOCK_RE = re.compile(
+    r"(?im)(?:^[ \t>*-]*|[·|•][ \t]*)(?:\*\*)?"
+    r"(?:Estimated[ \t]+reading[ \t]+time|Reading[ \t]+time|Read[ \t]+time|"
+    r"Target[ \t]+audience|Intended[ \t]+audience|Difficulty[ \t]+level|"
+    r"Word[ \t]+count|Character[ \t]+count|Meta[ \t]+description|SEO[ \t]+keywords?|"
+    r"Suggested[ \t]+title|Author['’]s?[ \t]+note|Editor['’]s?[ \t]+note|AI[ \t]+note|"
+    r"Tone[ \t]*/[ \t]*style[ \t]+notes?|"
+    r"예상\s*읽기\s*시간|읽는\s*시간|대상\s*독자|추천\s*독자|독자\s*대상|글자\s*수|"
+    r"메타\s*설명|SEO\s*키워드|추천\s*제목|작성\s*방법|조사\s*방법|작성자\s*노트|편집자\s*노트|문서\s*성격|"
+    r"想定読了時間|読了時間|対象読者|想定読者|メタディスクリプション|SEOキーワード|タイトル案|執筆メモ|"
+    r"预计阅读时间|預計閱讀時間|阅读时间|閱讀時間|目标读者|目標讀者|适用读者|適用讀者|"
+    r"元描述|SEO关键词|SEO關鍵字|推荐标题|推薦標題|写作方法|寫作方法|"
+    r"Lesezeit|Zielgruppe|Temps de lecture|Public cible|Tiempo de lectura|Público objetivo|"
+    r"Tempo de leitura|Público-alvo|Время чтения|Целевая аудитория)"
+    r"(?:\*\*)?[ \t]*[:：]"
+)
+
+META_FRAMING_LABEL_RE = re.compile(
+    r"(?im)^[ \t>*-]*(?:#{1,4}[ \t]+)?(?:\*\*)?"
+    r"(?:TL;DR|Key[ \t]+Takeaways?|What[ \t]+You(?:'ll|[ \t]+Will)[ \t]+Learn|"
+    r"The[ \t]+Bottom[ \t]+Line|Why[ \t]+This[ \t]+Matters|"
+    r"The[ \t]+One[ \t]+Thing[ \t]+to[ \t]+Remember|The[ \t]+Key[ \t]+Insight|"
+    r"핵심\s*요약|세\s*줄\s*요약|한\s*줄\s*요약|"
+    r"이\s*글에서\s*(?:다루는|알\s*수\s*있는)\s*내용|이\s*글을\s*읽으면|기억해야\s*할\s*핵심|"
+    r"この記事でわかること|この記事のポイント|要点まとめ|結論ファースト|"
+    r"核心要点|核心要點|本文要点|本文要點|一句话总结|一句話總結|你将学到|你將學到|"
+    r"Das[ \t]+Wichtigste[ \t]+in[ \t]+Kürze|Ce[ \t]+qu['’]il[ \t]+faut[ \t]+retenir|"
+    r"Lo[ \t]+que[ \t]+aprenderás|Puntos[ \t]+clave|O[ \t]+que[ \t]+você[ \t]+vai[ \t]+aprender|"
+    r"Pontos-chave|Главное[ \t]+кратко)"
+    r"(?:\*\*)?[ \t]*[:：]?[ \t]*$"
+)
+
+META_PACING_THEATER_RE = re.compile(
+    r"(?i)(?:\b(?:here is the part worth slowing down on|here is where it gets interesting|"
+    r"the thing to walk away with|let['’]s break this down|here['’]s the breakdown)\b|"
+    r"지금부터\s*차근차근\s*(?:살펴|알아)보겠습니다|하나씩\s*풀어보겠습니다|"
+    r"다음\s*섹션에서는|위에서\s*살펴본\s*것처럼|"
+    r"順番に解説していきます|詳しく見ていきましょう|次のセクションでは|"
+    r"接下来让我们看看|接下來讓我們看看|下面我们逐一来看|下面我們逐一來看)"
+)
+
+META_PLACEHOLDER_RE = re.compile(
+    r"(?i)(?:\[(?:Insert|Add|Include)\s+[^\]\n]{2,50}\s+here\]|"
+    r"\[(?:TODO|TBD|FIXME)(?:\s*[:：][^\]\n]{0,80})?\]|"
+    r"\[(?:여기에\s*[^\]\n]{1,30}\s*(?:삽입|추가)|(?:이미지|스크린샷|링크|표)\s*(?:삽입|추가))\]|"
+    r"\[ここに[^\]\n]{1,30}(?:挿入|追加)\]|"
+    r"\[在此(?:插入|加入)[^\]\n]{1,30}\]|"
+    r"\((?:approx\.?|~)?\s*\d+\s*words?\)|"
+    r"\(약\s*\d+\s*분\s*소요\))"
+)
+
 # Tier 2 definitions
 CURLY_QUOTES_RE = re.compile(r"[“”‘’]")
 
@@ -1214,6 +1314,78 @@ def _check_tier1(
                 match=f"detected={detected_locale}, expected={expected_locale}",
                 message=f"Output language ({detected_locale}) overrides expected language ({expected_locale}).",
                 suggestion=f"Rewrite entirely in {expected_locale} without system-prompt language leakage.",
+            )
+        )
+
+    # 9. Deliverable wrapper / self-narration about editing or drafting
+    seen_wrapper: set[tuple[int, str]] = set()
+    for pat in META_PREAMBLE_WRAPPER_PATTERNS:
+        for m in pat.finditer(prose_clean):
+            ln = _line_of(newlines, m.start())
+            snippet = m.group(0).strip()
+            key = (ln, snippet.lower())
+            if key in seen_wrapper:
+                continue
+            seen_wrapper.add(key)
+            findings.append(
+                Finding(
+                    tier=1,
+                    rule_id="T1_META_PREAMBLE_WRAPPER",
+                    severity="error",
+                    line=ln,
+                    match=snippet,
+                    message="Self-referential deliverable wrapper or process narration detected.",
+                    suggestion="Delete meta-commentary about writing or editing and deliver the content directly.",
+                )
+            )
+
+    # 10. Unsolicited self-explanatory metadata banners (reading time, audience, SEO, method notes)
+    meta_block_sev = "error" if medium in {"blog", "reply", "commit"} else "warning"
+    for m in SELF_EXPLANATORY_META_BLOCK_RE.finditer(prose_clean):
+        snippet = m.group(0).lstrip(" \t>*-·|•").strip()
+        findings.append(
+            Finding(
+                tier=1,
+                rule_id="T1_SELF_EXPLANATORY_META_BLOCK",
+                severity=meta_block_sev,
+                line=_line_of(newlines, m.start()),
+                match=snippet,
+                message="Unsolicited self-explanatory metadata field (reading time, audience, SEO, or method note).",
+                suggestion="Remove unrequested editorial metadata unless the target platform or user explicitly asked for it.",
+            )
+        )
+
+    # 11. Self-explanatory framing labels and pacing theater (warn at 1, error at >= 2)
+    framing_hits: list[tuple[int, str]] = []
+    for pat in (META_FRAMING_LABEL_RE, META_PACING_THEATER_RE):
+        for m in pat.finditer(prose_clean):
+            framing_hits.append((_line_of(newlines, m.start()), m.group(0).strip()))
+    if framing_hits:
+        framing_sev = "error" if len(framing_hits) >= 2 else "warning"
+        for ln, snippet in framing_hits:
+            findings.append(
+                Finding(
+                    tier=1,
+                    rule_id="T1_META_FRAMING_LABEL",
+                    severity=framing_sev,
+                    line=ln,
+                    match=snippet,
+                    message=f"Self-explanatory framing label or pacing signposting detected ({len(framing_hits)} in document).",
+                    suggestion="State the substance directly instead of announcing takeaways or narrating section transitions.",
+                )
+            )
+
+    # 12. Leftover editorial/generation placeholders and word-count annotations
+    for m in META_PLACEHOLDER_RE.finditer(prose_clean):
+        findings.append(
+            Finding(
+                tier=1,
+                rule_id="T1_META_PLACEHOLDER",
+                severity="error",
+                line=_line_of(newlines, m.start()),
+                match=m.group(0).strip(),
+                message="Editorial placeholder or self-annotated word/time count left inside content.",
+                suggestion="Replace with real content or remove the placeholder before publishing.",
             )
         )
 

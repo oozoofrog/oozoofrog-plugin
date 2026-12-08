@@ -155,7 +155,7 @@
     {
       "name": "unslop",
       "source": "./plugins/unslop",
-      "description": "Audit, deterministically lint, and rewrite AI/agent slop across 23 locales (EN, KO, JA, ZH-CN/TW, DE/DE-CH, FR, ES, PT-BR/PT, IT, RU, PL, NL, SV, AR, FA, HE, TR, HI, ID, VI, TH) using a 3-tier gate (chatbot/sycophancy/workflow residue, locale orthotypography, and co-occurrence syntactic clusters) while preserving facts and intent. 다국어 텍스트·문서·PR·답장의 AI 슬롭 검사, 결정적 린트, 로캘 문장부호·어휘 교정에 사용한다. 한국어 개발 문서 초안 작성은 korean-tech-writing, 제품 UI 문구는 korean-product-writing, 장문 기술 블로그는 tech-blog-writing, 개발자 SNS 홍보는 dev-sns-launch, 저장소 에이전트 규칙 감사는 agent-context-audit을 쓴다.",
+      "description": "Audit, deterministically lint, and rewrite AI/agent slop across 23 locales (EN, KO, JA, ZH-CN/TW, DE/DE-CH, FR, ES, PT-BR/PT, IT, RU, PL, NL, SV, AR, FA, HE, TR, HI, ID, VI, TH) using a 3-tier gate (chatbot/sycophancy/self-explanatory meta-info/workflow residue, locale orthotypography, and co-occurrence syntactic clusters) while preserving facts and intent. 다국어 텍스트·문서·PR·답장의 AI 슬롭·자기 설명적 메타 정보(작성 안내, 읽는 시간·대상 독자 배너, 요약·진행 중계 라벨) 검사, 결정적 린트, 로캘 문장부호·어휘 교정에 사용한다. 한국어 개발 문서 초안 작성은 korean-tech-writing, 제품 UI 문구는 korean-product-writing, 장문 기술 블로그는 tech-blog-writing, 개발자 SNS 홍보는 dev-sns-launch, 저장소 에이전트 규칙 감사는 agent-context-audit을 쓴다.",
       "category": "productivity"
     }
   ]

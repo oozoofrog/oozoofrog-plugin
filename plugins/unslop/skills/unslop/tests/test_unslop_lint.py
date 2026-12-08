@@ -118,6 +118,66 @@ class MaskingAndTier1Tests(unittest.TestCase):
         self.assertIn("T1_LANGUAGE_OVERRIDE", {f["rule_id"] for f in report["findings"]})
         self.assertFalse(report["ok"])
 
+    def test_self_explanatory_meta_info_rules_and_false_positive_guards(self) -> None:
+        ko_blog = (
+            "요청하신 톤에 맞춰 작성했습니다.\n\n"
+            "> 작성일: 2026-12-08 · 읽는 시간: 약 5분 · 대상 독자: 시니어 개발자\n\n"
+            "## 핵심 요약\n\n"
+            "지금부터 차근차근 살펴보겠습니다. 캐시 구조를 설명합니다.\n\n"
+            "[여기에 아키텍처 이미지 삽입]\n\n"
+            "## 수정 내역\n"
+        )
+        ko_report = unslop_lint.lint_text(ko_blog, lang="ko", medium="blog")
+        by_rule = {f["rule_id"]: f["severity"] for f in ko_report["findings"]}
+        self.assertEqual("error", by_rule.get("T1_META_PREAMBLE_WRAPPER"), ko_report)
+        self.assertEqual("error", by_rule.get("T1_SELF_EXPLANATORY_META_BLOCK"), ko_report)
+        self.assertEqual("error", by_rule.get("T1_META_FRAMING_LABEL"), ko_report)
+        self.assertEqual("error", by_rule.get("T1_META_PLACEHOLDER"), ko_report)
+        self.assertFalse(ko_report["ok"])
+
+        en_docs = (
+            "Here is the revised version:\n\n"
+            "Estimated reading time: 4 min\n"
+            "Target audience: iOS developers\n\n"
+            "## TL;DR\n\n"
+            "The parser runs in 12 ms. [Insert benchmark chart here] (approx. 400 words)\n"
+        )
+        en_report = unslop_lint.lint_text(en_docs, lang="en", medium="docs")
+        en_by_rule = {f["rule_id"]: f["severity"] for f in en_report["findings"]}
+        self.assertEqual("error", en_by_rule.get("T1_META_PREAMBLE_WRAPPER"), en_report)
+        self.assertEqual("warning", en_by_rule.get("T1_SELF_EXPLANATORY_META_BLOCK"), en_report)
+        self.assertEqual("warning", en_by_rule.get("T1_META_FRAMING_LABEL"), en_report)
+        self.assertEqual("error", en_by_rule.get("T1_META_PLACEHOLDER"), en_report)
+
+        multilingual_wrappers = [
+            ("ja", "ご要望に沿って作成しました。\n読了時間: 3分\n[ここに図を挿入]\n"),
+            ("zh-TW", "以下是根據您的要求修改後的版本：\n預計閱讀時間：4分鐘\n[在此插入架構圖]\n"),
+            ("de", "Hier ist die überarbeitete Fassung:\nLesezeit: 4 Minuten\n"),
+            ("fr", "Voici la version révisée :\nTemps de lecture : 3 min\n"),
+        ]
+        for loc, sample in multilingual_wrappers:
+            with self.subTest(loc=loc):
+                rep = unslop_lint.lint_text(sample, lang=loc, medium="blog")
+                rules = {f["rule_id"] for f in rep["findings"]}
+                self.assertIn("T1_META_PREAMBLE_WRAPPER", rules, rep)
+                self.assertIn("T1_SELF_EXPLANATORY_META_BLOCK", rules, rep)
+
+        # Standard technical metadata keys and masked code examples must NOT false-positive.
+        clean_tech = (
+            "Purpose: measure cache eviction latency.\n"
+            "Scope: parser and storage layers.\n"
+            "Status: verified on Python 3.12.\n"
+            "Version: 0.2.0\n\n"
+            "Use `[TODO: fill]` only in code templates:\n\n"
+            "```md\n"
+            "Estimated reading time: 5 min\n"
+            "Here is the revised draft:\n"
+            "```\n"
+        )
+        clean_report = unslop_lint.lint_text(clean_tech, lang="en", medium="docs")
+        self.assertEqual([], clean_report["findings"], clean_report)
+        self.assertTrue(clean_report["ok"])
+
 
 class Tier2LocaleTests(unittest.TestCase):
     def test_en_curly_quotes_and_em_dash_density(self) -> None:

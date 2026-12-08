@@ -6,7 +6,7 @@ Purpose: verify that `unslop` fires on multilingual AI-slop audits, deterministi
 
 | Layer | Cases | Grader |
 | --- | --- | --- |
-| Should fire (6) | `route-audit-multilingual-ko`, `route-lint-pr-ja`, `route-rewrite-en-slop`, `route-zh-tw-orthotypo`, `route-de-fr-punct`, `route-fa-zwnj-ar-bidi` | `tool_used: Skill` matching `unslop` |
+| Should fire (7) | `route-audit-multilingual-ko`, `route-lint-pr-ja`, `route-rewrite-en-slop`, `route-zh-tw-orthotypo`, `route-de-fr-punct`, `route-fa-zwnj-ar-bidi`, `route-strip-self-meta-ko` | `tool_used: Skill` matching `unslop` |
 | Must not fire (6) | `route-neg-korean-tech-doc`, `route-neg-korean-ui-copy`, `route-neg-tech-blog-draft`, `route-neg-dev-sns-launch`, `route-neg-agent-context-audit`, `route-neg-code-refactor` | `tool_used: Skill`, `min: 0`, `max: 0`, `arm: both` |
 
 ## Results

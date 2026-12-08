@@ -109,7 +109,7 @@ skills-only Plugin `0.3.0`을 제공합니다. Plugin에 모델·런타임·생�
 
 ## Unslop
 
-[Unslop](plugins/unslop/skills/unslop/SKILL.md) (`unslop` 0.1.0)은 23개 로캘(스위스 독일어 `de-CH` 포함 24개 표준 태그)의 텍스트·문서·PR·답장에서 AI 및 에이전트 슬롭을 3단 계층으로 검사·린트·교정합니다. 표준 라이브러리만 쓰는 Python 3 린터(`scripts/unslop_lint.py`)는 코드 펜스·인라인 코드·URL·PR 인용 블록(`>`, `<details>`)을 마스킹한 뒤 1단(챗봇 잔재·아첨 도입·이모지/굵은 콜론 불릿·에이전트 트레일러·비영어 PR의 영어 헤딩 누수·diff 대비 비대화·기대 언어 덮어쓰기), 2단(로캘×매체 문장부호·`zh-TW` 대륙 용어·`fa` 반공백 ZWNJ 탈락·`fr` 문장부호 공백·`de`/`de-CH` 대시와 `ß`·`ar` 라틴 문장부호·`pt-BR`/`pt-PT` 일관성), 3단(공존·밀도 기반 구문/LexA 클러스터)을 순서대로 점검하며, 단일 격식어만으로 비원어민 문장을 오탐하지 않습니다. 한국어 개발 문서 작성(`korean-tech-writing`), UI 문구(`korean-product-writing`), 기술 블로그(`tech-blog-writing`), SNS 홍보(`dev-sns-launch`), 에이전트 규칙 감사(`agent-context-audit`)와 역할을 분리합니다. [설치 안내](docs/plugin-installation.md#unslop)를 확인하세요.
+[Unslop](plugins/unslop/skills/unslop/SKILL.md) (`unslop` 0.2.0)은 23개 로캘(스위스 독일어 `de-CH` 포함 24개 표준 태그)의 텍스트·문서·PR·답장에서 AI 및 에이전트 슬롭을 3단 계층으로 검사·린트·교정합니다. 표준 라이브러리만 쓰는 Python 3 린터(`scripts/unslop_lint.py`)는 코드 펜스·인라인 코드·URL·PR 인용 블록(`>`, `<details>`)을 마스킹한 뒤 1단(챗봇 잔재·아첨 도입·자기 설명적 메타 정보[작성/수정 안내, 읽는 시간·대상 독자·SEO 배너, 요약·진행 중계 라벨, 편집 플레이스홀더]·이모지/굵은 콜론 불릿·에이전트 트레일러·비영어 PR의 영어 헤딩 누수·diff 대비 비대화·기대 언어 덮어쓰기), 2단(로캘×매체 문장부호·`zh-TW` 대륙 용어·`fa` 반공백 ZWNJ 탈락·`fr` 문장부호 공백·`de`/`de-CH` 대시와 `ß`·`ar` 라틴 문장부호·`pt-BR`/`pt-PT` 일관성), 3단(공존·밀도 기반 구문/LexA 클러스터)을 순서대로 점검하며, 단일 격식어만으로 비원어민 문장을 오탐하지 않습니다. 한국어 개발 문서 작성(`korean-tech-writing`), UI 문구(`korean-product-writing`), 기술 블로그(`tech-blog-writing`), SNS 홍보(`dev-sns-launch`), 에이전트 규칙 감사(`agent-context-audit`)와 역할을 분리합니다. [설치 안내](docs/plugin-installation.md#unslop)를 확인하세요.
 
 ## 설치
 
