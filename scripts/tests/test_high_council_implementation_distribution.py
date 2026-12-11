@@ -41,7 +41,7 @@ class HighCouncilImplementationDistributionTests(unittest.TestCase):
             metadata[key] = json.loads(value)
         manifest = json.loads((ROOT / "plugins" / NAME / ".codex-plugin/plugin.json").read_text())
         self.assertEqual(NAME, manifest["name"])
-        self.assertEqual("0.1.0", manifest["version"])
+        self.assertEqual("0.1.1", manifest["version"])
         self.assertEqual("./skills/", manifest["skills"])
         self.assertEqual(description, manifest["description"])
         self.assertEqual(description, manifest["interface"]["longDescription"])
