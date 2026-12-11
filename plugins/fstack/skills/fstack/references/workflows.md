@@ -19,7 +19,7 @@ The table maps requested outcomes to resources within this package. Direct invoc
 | Get several attempts at one brief, merged into the best one | [`/compare-solutions`](../../compare-solutions/SKILL.md) |
 | Run parallel checks over slices, or race workers, with available workers | [`/coordinate-workers`](../../coordinate-workers/SKILL.md) |
 | Challenge an existing design or diff with independent reviewers | [`/review-with-multiple-models`](../../review-with-multiple-models/SKILL.md) |
-| Fix a bug test-first when a cheap local test exists | [`/develop-test-first`](../../develop-test-first/SKILL.md) |
+| Turn observable behaviors or a bug fix into failing tests first when a cheap local test exists | [`/develop-test-first`](../../develop-test-first/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/write-typescript`](../../write-typescript/SKILL.md) |
 | Review comments and receive findings | [`/review-code-comments`](../../review-code-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/edit-prose`](../../edit-prose/SKILL.md) |

@@ -286,6 +286,34 @@ class TraceScriptTests(unittest.TestCase):
             self.assertEqual(3, result.returncode, result.stdout + result.stderr)
             self.assertIn("usage:", result.stderr)
 
+    def test_single_file_spec_and_no_plan_trace_directly_to_tests(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "README.md",
+                  "# App\n\n| ID | Behavior | Check |\n|---|---|---|\n"
+                  "| AC-1.1 | Unauthenticated /settings redirects to login | test |\n"
+                  "| AC-1.2 | Duplicate signup email returns error | test |\n")
+            write(root, "tests/test_auth.py", "def test_ac1_1_redirects_to_login():\n    pass\n")
+            write(root, "tests/signup.feature", "Feature: signup\n  Scenario: AC-1.2 duplicate email fails\n")
+            result = trace(root, "--spec", str(root / "README.md"), "--no-plan", "--tests", str(root / "tests"))
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue(result.stdout.startswith("trace: PASS — "), result.stdout)
+            self.assertIn("2/2 active IDs have tests", result.stdout)
+            write(root, "tests/signup.feature", "Feature: signup\n")
+            failed = trace(root, "--spec", str(root / "README.md"), "--no-plan", "--tests", str(root / "tests"))
+            self.assertEqual(1, failed.returncode, failed.stdout + failed.stderr)
+            self.assertIn("no test name starts with `ac1_2`: AC-1.2", failed.stdout.splitlines())
+            self.assertNotIn("not in any plan", failed.stdout)
+            self.assertNotIn("no plan files", failed.stdout)
+
+    def test_no_plan_and_plan_are_mutually_exclusive(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            consistent_fixture(root)
+            result = trace(root, "--plan", str(root / "docs/plan"), "--no-plan")
+            self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+            self.assertIn("usage:", result.stderr)
+
 
 class NamesFromTests(unittest.TestCase):
     def setUp(self) -> None:

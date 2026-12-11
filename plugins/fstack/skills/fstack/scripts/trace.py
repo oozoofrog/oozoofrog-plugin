@@ -9,10 +9,12 @@ Definitions. Table rows inside fenced code blocks are ignored.
   starts with "Retired (YYYY-MM-DD):". A retired ID needs no plan reference
   and no test. A plan that still references it gets a note, not a failure.
 
-Plan references. A plan references an ID only in a table cell that holds
-nothing but IDs, separated by commas, semicolons or spaces, for example
-"| AC-1.1, AC-1.2, R1 |". Prose such as "Cloudflare R2" is not a reference.
-Ranges are not expanded.
+Plan references (skipped when --no-plan is set). A plan references an ID only
+in a table cell that holds nothing but IDs, separated by commas, semicolons or
+spaces, for example "| AC-1.1, AC-1.2, R1 |". Prose such as "Cloudflare R2" is
+not a reference. Ranges are not expanded. --spec, --domain, and --plan each
+accept either a directory of *.md files or a single Markdown file (for example,
+"--spec README.md --no-plan").
 
 Test names, static scan (default). The token of AC-1.2 is ac1_2; the token of
 R4 is r4. Text is compared in lower case. Only files with known source
@@ -52,8 +54,8 @@ the static scan. Commands that list test names:
 A command that cannot start, exits non-zero, times out or prints nothing
 gives INCONCLUSIVE with its exit code and the first 5 stderr lines.
 
-Fails when: an ID is defined twice; an active ID is in no plan; a plan
-references an unknown ID; an active ID has no test name.
+Fails when: an ID is defined twice; an active ID is in no plan (unless --no-plan
+is set); a plan references an unknown ID; an active ID has no test name.
 
 Exit codes: 0 PASS, 1 FAIL, 2 INCONCLUSIVE (no IDs; the tests folder is
 missing and --no-tests is not set; the names command failed; or a document
@@ -103,8 +105,10 @@ class Parser(argparse.ArgumentParser):
         self.exit(USAGE, f"{self.prog}: error: {message}\n")
 
 
-def markdown_files(folder: Path) -> list[Path]:
-    return sorted(path for path in folder.rglob("*.md") if path.is_file()) if folder.is_dir() else []
+def markdown_files(target: Path) -> list[Path]:
+    if target.is_file():
+        return [target]
+    return sorted(path for path in target.rglob("*.md") if path.is_file()) if target.is_dir() else []
 
 
 def read_document(path: Path) -> str:
@@ -245,16 +249,18 @@ def run(args: argparse.Namespace) -> tuple[int, str, list[str], dict[str, int]]:
         return INCONCLUSIVE, f"no IDs defined in {spec} or {domain}", list(UNREADABLE), counts
 
     problems = [f"defined twice: {identifier}" for identifier in duplicate_criteria + duplicate_rules]
-    plan_files = markdown_files(plan)
-    if not plan_files:
-        problems.append(f"no plan files in {plan}")
-    planned: set[str] = set()
-    for path in plan_files:
-        planned |= plan_references(path)
-    problems += [f"not in any plan: {identifier}" for identifier in active if identifier not in planned]
-    problems += [f"plan references unknown ID: {identifier}" for identifier in sorted(planned - set(ids))]
-    notes = [f"note: plan still references retired ID: {identifier}" for identifier in ids
-             if identifier in retired and identifier in planned]
+    notes: list[str] = []
+    if not args.no_plan:
+        plan_files = markdown_files(plan)
+        if not plan_files:
+            problems.append(f"no plan files in {plan}")
+        planned: set[str] = set()
+        for path in plan_files:
+            planned |= plan_references(path)
+        problems += [f"not in any plan: {identifier}" for identifier in active if identifier not in planned]
+        problems += [f"plan references unknown ID: {identifier}" for identifier in sorted(planned - set(ids))]
+        notes = [f"note: plan still references retired ID: {identifier}" for identifier in ids
+                 if identifier in retired and identifier in planned]
 
     reasons: list[str] = []
     missing: list[str] | None = None
@@ -305,9 +311,12 @@ def summary(counts: dict[str, int], tests_summary: str) -> str:
 def main() -> int:
     parser = Parser(prog="trace.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--docs", default="docs", help="documents root (default: docs)")
-    parser.add_argument("--spec", help="spec folder (default: <docs>/spec)")
-    parser.add_argument("--domain", help="domain folder (default: <docs>/domain)")
-    parser.add_argument("--plan", help="plan folder (default: <docs>/plan)")
+    parser.add_argument("--spec", help="spec folder or Markdown file (default: <docs>/spec)")
+    parser.add_argument("--domain", help="domain folder or Markdown file (default: <docs>/domain)")
+    plan_source = parser.add_mutually_exclusive_group()
+    plan_source.add_argument("--plan", help="plan folder or Markdown file (default: <docs>/plan)")
+    plan_source.add_argument("--no-plan", action="store_true",
+                             help="skip plan cross-checks and trace spec/domain IDs directly to tests")
     parser.add_argument("--tests", default="tests", help="tests folder to scan for test names (default: tests)")
     test_source = parser.add_mutually_exclusive_group()
     test_source.add_argument("--no-tests", action="store_true", help="check the documents only; skip the test check")

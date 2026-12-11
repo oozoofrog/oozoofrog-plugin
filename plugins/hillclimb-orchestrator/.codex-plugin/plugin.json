@@ -1,6 +1,6 @@
 {
   "name": "hillclimb-orchestrator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "General-purpose and metric-hillclimbing multi-agent orchestration using a readable orchestrator (such as Antigravity Gemini 4 Neon or Claude Opus) to supervise specialized high-capability workers on Codex (GPT 6.2 Astra), Claude Fable (claude-fable-5-2), or Antigravity (Gemini 4 Carbon). Supports two modes: (A) Hillclimb Mode for measurable metric/benchmark/latency/test optimization with eval verification, scoreboard check-ins, and Moonshot workers; and (B) General Orchestration Mode for feature implementation, deep debugging, large refactors, parallel fan-out, and cross-model implement+review pipelines with acceptance criteria and readable progress boards. Use whenever the user wants to orchestrate Codex/Astra, Claude Fable (페이블), or mixed workers without talking to raw worker threads directly. Skip for trivial one-step lookups or tiny edits that do not need workers.",
   "author": {
     "name": "oozoofrog",

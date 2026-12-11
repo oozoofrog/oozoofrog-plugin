@@ -316,7 +316,7 @@ class PluginDistributionTests(unittest.TestCase):
         )
         codex = json.loads((plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual("hillclimb-orchestrator", codex["name"])
-        self.assertEqual("0.1.0", codex["version"])
+        self.assertEqual("0.1.1", codex["version"])
         self.assertEqual("./skills/", codex["skills"])
         for key in ("mcpServers", "apps", "hooks"):
             self.assertNotIn(key, codex)

@@ -168,9 +168,10 @@ Use for feature implementation, root-cause debugging, refactoring, or one slice 
 - **Local work only**: edits, builds, tests, and local commits only; no push, PR creation, or deploy unless explicitly instructed.
 
 ## Acceptance Criteria ("Done Means")
-1. <Concrete observable behavior or invariant>
-2. <Concrete observable behavior or invariant>
-3. All required checks pass:
+1. <Concrete observable behavior or invariant (normal, error, or boundary case)>
+2. <Concrete observable behavior or invariant (normal, error, or boundary case)>
+3. Each new or changed observable behavior is backed by a non-tautological executable test (or an explicitly justified live check when a local test is impractical).
+4. All required checks pass:
 ```bash
 <BUILD_TEST_LINT_COMMANDS>
 ```
@@ -178,7 +179,7 @@ Use for feature implementation, root-cause debugging, refactoring, or one slice 
 ## Report Format (Concise & Structured)
 - **Summary**: what changed and why (3-5 bullets max)
 - **Commit / Diff**: `<sha>`, modified files list
-- **Verification**: exact commands run + pass/fail results
+- **Verification**: `Behavior -> Test/Check -> Pass/Fail` mapping + exact commands run
 - **Risks / Not Verified**: any edge cases, blockers, or checks skipped
 ```
 
@@ -211,7 +212,7 @@ Review commit range `<BASE>..<HEAD>` (or worktree `<PATH>`) against the acceptan
 Do NOT edit files or commit changes. Inspect both the diff and surrounding callers/contracts for:
 1. **Correctness & Edge Cases**: broken invariants, nil/boundary bugs, silent fallbacks, race conditions.
 2. **Security & Data Safety**: auth/permission bypasses, leaked secrets, destructive state transitions.
-3. **Test & Verification Gaps**: untested risky paths, mocked-away assertions, flaky assumptions.
+3. **Test & Verification Gaps**: acceptance behaviors lacking 1-to-1 executable test/check coverage, tautological assertions that mirror implementation, mocked-away boundaries, or flaky assumptions.
 4. **Scope & Simplicity**: out-of-scope edits, dead code, unnecessary abstractions.
 
 ## Report Format
