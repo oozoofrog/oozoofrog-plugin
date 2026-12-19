@@ -1,0 +1,4 @@
+interface:
+  display_name: "UX Flow Audit"
+  short_description: "Walk existing UX flows, agree on problem themes, then fix"
+  default_prompt: "$ux-flow-audit 기존 동선의 UX를 직접 살펴보고 사용자 체감 문제 주제를 정리해 주세요. 동의한 주제만 반영합니다."

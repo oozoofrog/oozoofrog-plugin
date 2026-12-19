@@ -101,6 +101,19 @@ codex plugin add unslop@oozoofrog-plugin
 
 Cursor에서는 이 저장소의 `.cursor-plugin/marketplace.json`에서 `unslop`을 선택하고, Gemini CLI·Antigravity처럼 스킬 디렉터리를 직접 연결하는 환경에서는 `plugins/unslop/skills/unslop/`을 연결해 사용합니다. 저장소 테스트 통과, 원격 카탈로그 반영, 호스트 설치 및 활성화, 새 세션에서의 스킬 노출은 별도 상태이므로 각 단계를 따로 확인합니다.
 
+## UX Flow Audit
+
+`ux-flow-audit@oozoofrog-plugin` 0.1.0은 기존 제품의 동선을 실제 실행해 사용자 체감 문제 주제를 추출하고 명시적 동의 후 승인된 항목만 변경·재검증하는 [UX 동선 점검 스킬](../plugins/ux-flow-audit/skills/ux-flow-audit/SKILL.md)과 [예시·반례 참고](../plugins/ux-flow-audit/skills/ux-flow-audit/references/examples.md)를 설치합니다. 훅과 MCP 서버, 번들 스크립트는 없습니다.
+
+```sh
+claude plugin marketplace add oozoofrog/oozoofrog-plugin
+claude plugin install ux-flow-audit@oozoofrog-plugin
+# 또는 Codex
+codex plugin add ux-flow-audit@oozoofrog-plugin
+```
+
+Cursor에서는 이 저장소의 `.cursor-plugin/marketplace.json`에서 `ux-flow-audit`을 선택하고, Antigravity에서는 `agy plugin install ./plugins/ux-flow-audit`으로 로컬 설치할 수 있습니다. 저장소 테스트 통과, 원격 카탈로그 반영, 호스트 설치·활성화, 새 세션에서의 스킬 노출과 실제 앱 동선 검증은 별도 상태이므로 각각 확인합니다.
+
 ## Project Wiki
 
 `project-wiki@oozoofrog-plugin` 0.1.0은 [프로젝트 위키 스킬](../plugins/project-wiki/skills/project-wiki/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 4개(`wiki_init.py`, `wiki_sources.py`, `wiki_lint.py`, `wiki_guides.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다.
@@ -194,7 +207,7 @@ Swift Intelligence는 macOS, Command Line Tools를 포함한 Xcode, Python 3가 
 
 아직 푸시하지 않은 checkout을 시험하려면 저장소 루트에서 `codex plugin marketplace add "$PWD"`로 등록한 뒤 `codex plugin add local-ai-studio@oozoofrog-plugin`를 사용하세요. 기존 `oozoofrog-plugin` marketplace가 있으면 source가 원격인지 해당 checkout인지 먼저 확인합니다. Standalone을 선택하면 `plugins/local-ai-studio/skills/local-ai-studio/`를 skill-installer로 설치하되 Plugin과 중복 설치하지 않고 기존 전역 스킬을 임의로 덮어쓰지 않습니다.
 
-Plugin 설치 자체는 LocalAIHub나 모델을 설치하지 않습니다. 스킬을 호출해 로컬 작업을 요청하면 Apple Silicon/macOS와 저장 공간을 확인하고 [LocalAIHub 설치 절차](../plugins/local-ai-studio/skills/local-ai-studio/references/setup.md)로 필요한 소스·앱·모델 그룹을 준비할 수 있습니다. 이미 설치된 경우 `ai --help`, `ai status`, `ai models`와 선택 root/`AIHUB_ROOT`를 확인해 재다운로드를 피합니다. 참조 Mac의 `/Volumes/eyedisk/AI/bin/ai`와 `/Volumes/eyedisk/AI/LocalAIHub/README.md`는 발견 후보일 뿐 타 기기의 기본 경로가 아닙니다. 모델·생성 미디어·인증·runner·MCP·app·hook을 Plugin에 번들하지 않으며 marketplace `ON_INSTALL`도 모델 라이선스 동의나 인증을 대신하지 않습니다.
+Plugin 설치 자체는 LocalAIHub나 모델을 설치하지 않습니다. 스킬을 호출해 로컬 작업을 요청하면 Apple Silicon/macOS와 저장 공간을 확인하고 [LocalAIHub 설치 절차](../plugins/local-ai-studio/skills/local-ai-studio/references/setup.md)로 필요한 소스·앱·모델 그룹을 준비할 수 있습니다. 이미 설치된 경우 `ai --help`, `ai status`, `ai models`와 선택 root/`AIHUB_ROOT`를 확인해 재다운로드를 피합니다. 참조 Mac의 `/Users/oozoofrog/AI/bin/ai`와 `/Users/oozoofrog/AI/LocalAIHub/README.md`는 발견 후보일 뿐 타 기기의 기본 경로가 아닙니다. 모델·생성 미디어·인증·runner·MCP·app·hook을 Plugin에 번들하지 않으며 marketplace `ON_INSTALL`도 모델 라이선스 동의나 인증을 대신하지 않습니다.
 
 Qwen Image 2.1 설치 플래그는 사용자의 명시적 라이선스 동의 후에만 사용합니다. 24 GB Mac에서는 다른 app/UI 작업도 포함해 대형 생성 모델을 직렬로 실행합니다. TTS 출력 디렉터리·전사 stem·그 외 파일 경로의 차이와 `music --prompt`/bare `music`의 동작을 [명령 참고](../plugins/local-ai-studio/skills/local-ai-studio/references/cli-workflows.md)에 정리했습니다.
 

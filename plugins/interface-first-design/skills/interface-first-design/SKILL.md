@@ -1,6 +1,6 @@
 ---
 name: interface-first-design
-description: Use when designing, implementing, or reviewing product UI, especially when explanatory prose substitutes for clear structure, visible controls, or state feedback. Applies to product screens and interactions, not agent communication or technical documentation.
+description: Use when designing, implementing, or reviewing product UI, especially when explanatory prose substitutes for clear structure, visible controls, or state feedback. Applies to product screens and interactions, not agent communication, technical documentation, or multi-step existing-flow UX discovery gated on user theme agreement (use ux-flow-audit).
 ---
 
 # Interface First Design

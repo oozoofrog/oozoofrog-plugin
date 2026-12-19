@@ -35,7 +35,7 @@
     {
       "name": "interface-first-design",
       "source": "./plugins/interface-first-design",
-      "description": "Use when designing, implementing, or reviewing product UI, especially when explanatory prose substitutes for clear structure, visible controls, or state feedback. Applies to product screens and interactions, not agent communication or technical documentation.",
+      "description": "Use when designing, implementing, or reviewing product UI, especially when explanatory prose substitutes for clear structure, visible controls, or state feedback. Applies to product screens and interactions, not agent communication, technical documentation, or multi-step existing-flow UX discovery gated on user theme agreement (use ux-flow-audit).",
       "category": "productivity"
     },
     {
@@ -89,7 +89,7 @@
     {
       "name": "apple-app-design-audit",
       "source": "./plugins/apple-app-design-audit",
-      "description": "Use when auditing or improving the design of a native SwiftUI or AppKit app for macOS, iOS, or iPadOS against Apple's Human Interface Guidelines and Liquid Glass, including toolbars, sidebars, search, empty and error states, Settings, Dark Mode, contrast, text size, and destructive actions. Reads current Apple guidance through Xcode MCP DocumentationSearch and the files bundled in Xcode. 맥앱·iOS 앱 디자인 점검, HIG·Liquid Glass 기준 검토, 디자인 개선 요청에 사용한다. Not for web UI, cross-platform frameworks, App Store screenshots, or copy-only edits.",
+      "description": "Use when auditing or improving the design of a native SwiftUI or AppKit app for macOS, iOS, or iPadOS against Apple's Human Interface Guidelines and Liquid Glass, including toolbars, sidebars, search, empty and error states, Settings, Dark Mode, contrast, text size, and destructive actions. Reads current Apple guidance through Xcode MCP DocumentationSearch and the files bundled in Xcode. 맥앱·iOS 앱의 HIG·Liquid Glass 기준 네이티브 디자인 점검·개선 요청에 사용한다. Not for web UI, cross-platform frameworks, App Store screenshots, copy-only edits, or platform-agnostic multi-flow UX friction discovery gated on user theme agreement (use ux-flow-audit).",
       "category": "productivity"
     },
     {
@@ -156,6 +156,12 @@
       "name": "unslop",
       "source": "./plugins/unslop",
       "description": "Audit, deterministically lint, and rewrite AI/agent slop across 23 locales (EN, KO, JA, ZH-CN/TW, DE/DE-CH, FR, ES, PT-BR/PT, IT, RU, PL, NL, SV, AR, FA, HE, TR, HI, ID, VI, TH) using a 3-tier gate (chatbot/sycophancy/self-explanatory meta-info/workflow residue, locale orthotypography, and co-occurrence syntactic clusters) while preserving facts and intent. 다국어 텍스트·문서·PR·답장의 AI 슬롭·자기 설명적 메타 정보(작성 안내, 읽는 시간·대상 독자 배너, 요약·진행 중계 라벨) 검사, 결정적 린트, 로캘 문장부호·어휘 교정에 사용한다. 한국어 개발 문서 초안 작성은 korean-tech-writing, 제품 UI 문구는 korean-product-writing, 장문 기술 블로그는 tech-blog-writing, 개발자 SNS 홍보는 dev-sns-launch, 저장소 에이전트 규칙 감사는 agent-context-audit을 쓴다.",
+      "category": "productivity"
+    },
+    {
+      "name": "ux-flow-audit",
+      "source": "./plugins/ux-flow-audit",
+      "description": "Walk existing user flows in a live product or codebase, extract user-felt UX friction themes with observed evidence, stop at an explicit user agreement gate to approve, re-scope, defer, or reject themes, then implement only agreed changes and re-verify on the same flows. 기존 동선에서 UX를 살펴보고 사용자 체감 문제 중심으로 주제를 추출해 동의받은 항목만 변경·재검증할 때 사용한다. \"기존 동선 UX 점검\", \"사용자 관점 문제 추출\", \"UX 문제 동의 후 개선\", \"유저 플로우 마찰 분석\"에 쓴다. Apple HIG·Liquid Glass 준수 점검은 apple-app-design-audit, 단일 화면 구조·조작 설계는 interface-first-design, 한국어 문구 전용 교정은 korean-product-writing, 초기 비주얼 디자인 시스템 설계는 design-workbench, 일반 코드 검토·리팩토링은 fstack·refactor를 쓴다.",
       "category": "productivity"
     }
   ]
