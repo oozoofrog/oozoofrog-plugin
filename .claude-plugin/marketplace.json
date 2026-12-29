@@ -5,7 +5,7 @@
     "url": "https://github.com/oozoofrog"
   },
   "metadata": {
-    "description": "Plugins for code navigation, desktop automation, product design, writing, and other focused workflows."
+    "description": "Plugins for code navigation, product design, writing, and other focused workflows."
   },
   "plugins": [
     {
@@ -21,12 +21,6 @@
       "category": "productivity"
     },
     {
-      "name": "jev-client",
-      "source": "./plugins/jev-client",
-      "description": "Call TypeSafe Jev (System One API) from the Swift jev-client command and register TypeSafe or OpenAI API keys in the macOS Keychain. Use for explicit Jev or TypeSafe requests: typed yes/no, choice or score judgments with probabilities, listing models, or checking and saving API keys.",
-      "category": "productivity"
-    },
-    {
       "name": "korean-product-writing",
       "source": "./plugins/korean-product-writing",
       "description": "Use when writing or editing Korean website copy, UI labels and buttons, product guidance, or explanatory reports, especially when wording feels translated, repetitive, abstract, or centered on the creator. 한국어 제품 문구와 안내 글에 사용한다. 문학 창작과 법률 계약 원문은 제외한다.",
@@ -39,33 +33,15 @@
       "category": "productivity"
     },
     {
-      "name": "winpilot",
-      "source": "./plugins/winpilot",
-      "description": "Windows 앱·게임을 WGC·UIA로 관찰하고 화면 안내가 있는 마우스·키보드로 조작한다. WinPilot 또는 windows-pilot 요청, 창 제어와 UIA가 없는 앱 조작에 사용한다. 사용자 입력·중지 버튼으로 전경 작업을 취소한다.",
-      "category": "productivity"
-    },
-    {
-      "name": "c4fy",
-      "source": "./plugins/c4fy",
-      "description": "Create source-backed C4 context, container, component, and code diagrams as standalone HTML with a soft rounded UI, animated C1/C2/C3/C4 drill-down, source details, automatic domain/type/role classification, and SVG/JSON export. Use for C4 architecture maps and hierarchical system explanations, including optional component-level code structure; not for generic flowcharts or sequence diagrams.",
-      "category": "productivity"
-    },
-    {
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "Use when a user requests behavior-preserving code refactoring, SRP cleanup, clearer responsibilities or dependencies, reducing code smells under repository lint rules, or integrating SwiftLint into project builds. Not for unrelated features, behavior fixes, or formatting alone.",
       "category": "productivity"
     },
     {
-      "name": "high-council-implementation",
-      "source": "./plugins/high-council-implementation",
-      "description": "Use when the user asks a high-tier model or a council of them to prepare an implementation prompt for review and a later user-selected implementation session. Do not use for ordinary implementation requests.",
-      "category": "productivity"
-    },
-    {
-      "name": "openai-decisions",
-      "source": "./plugins/openai-decisions",
-      "description": "Call the OpenAI Decisions API directly to classify text, JSON, or images, estimate predicate probabilities, or score against an ordered rubric. Use for explicit Decisions API requests or bounded semantic judgments that benefit from measured probabilities; not for general chat or free-form extraction.",
+      "name": "decisions",
+      "source": "./plugins/decisions",
+      "description": "Ask a decision API for classifications, yes/no probabilities, or rubric scores over text, JSON, or images with the openai-decisions command (OpenAI Decisions) or the jev-client command (TypeSafe Jev, System One), and save their API keys in the macOS Keychain. Use for explicit OpenAI Decisions, Jev or TypeSafe requests, or bounded semantic judgments that benefit from measured probabilities; not for general chat or free-form extraction.",
       "category": "productivity"
     },
     {
@@ -75,21 +51,15 @@
       "category": "productivity"
     },
     {
-      "name": "model-advisor",
-      "source": "./plugins/model-advisor",
-      "description": "작업 설명을 받아 어떤 Claude 모델(Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.2)과 effort가 어울리는지 판단해 추천하고, 원하면 그 모델·effort로 띄운 서브에이전트나 백그라운드 Claude Code 세션에 지시를 넘긴다. \"이 작업은 어떤 모델이 좋을까\", \"Opus로 충분해?\", \"Fable이 필요한가\", \"effort 올릴까?\", \"Sonnet 세션으로 넘겨줘\", \"추천 모델로 돌려줘\", \"이건 Haiku한테 맡겨\", 큰 작업을 시작하기 전 모델·effort 선택 상담, 작업 중 결과가 부족해 모델이나 effort를 올릴지 판단할 때, 서브에이전트에 쓸 모델을 고를 때 사용한다. API 파라미터·마이그레이션 질문은 다루지 않는다. 현재 세션의 모델은 바꾸지 못하므로 그 경우 `/model`·`/effort`를 안내한다.",
-      "category": "productivity"
-    },
-    {
       "name": "model-fit-review",
       "source": "./plugins/model-fit-review",
-      "description": "Review your own past Claude Code sessions to learn when Fable 5.2, Opus 5.5, Sonnet 5.5 or Haiku 5.5 (and which effort) fits a task. Builds case cards from your real episodes, runs predict-then-reveal practice rounds, and optionally runs a few blind counterfactual replays judged by another vendor. A learning loop, not a cost audit; creative or deep-analysis work is never downgraded only to save tokens. \"모델 적합성 검토\", \"어떤 모델이 맞았는지 세션 검토\", \"모델 선택 감각 연습\", \"지난 세션으로 모델 고르기 연습\", \"내 작업에 어떤 모델이 맞았는지 돌아보기\"에 사용한다. 지금 할 작업 하나의 모델 추천은 model-advisor를 쓴다.",
+      "description": "Review your own past Claude Code sessions to learn which Claude model (Haiku, Sonnet, Opus or Fable) and effort fit which task: case cards from real episodes, predict-then-reveal practice rounds, and optional blind replays judged by another vendor. A learning loop, not a cost audit. \"모델 적합성 검토\", \"어떤 모델이 맞았는지 세션 검토\", \"모델 선택 감각 연습\", \"지난 세션으로 모델 고르기 연습\"에 사용한다. 지금 할 작업 하나의 모델을 고르는 요청에는 쓰지 않는다.",
       "category": "productivity"
     },
     {
       "name": "apple-app-design-audit",
       "source": "./plugins/apple-app-design-audit",
-      "description": "Use when auditing or improving the design of a native SwiftUI or AppKit app for macOS, iOS, or iPadOS against Apple's Human Interface Guidelines and Liquid Glass, including toolbars, sidebars, search, empty and error states, Settings, Dark Mode, contrast, text size, and destructive actions. Reads current Apple guidance through Xcode MCP DocumentationSearch and the files bundled in Xcode. 맥앱·iOS 앱의 HIG·Liquid Glass 기준 네이티브 디자인 점검·개선 요청에 사용한다. Not for web UI, cross-platform frameworks, App Store screenshots, copy-only edits, or platform-agnostic multi-flow UX friction discovery gated on user theme agreement (use ux-flow-audit).",
+      "description": "Use when auditing or improving a native SwiftUI or AppKit app's design for macOS, iOS, or iPadOS against Apple's Human Interface Guidelines and Liquid Glass: toolbars, sidebars, search, empty and error states, Settings, Dark Mode, contrast, text size, destructive actions. 맥앱·iOS 앱의 HIG·Liquid Glass 기준 네이티브 디자인 점검·개선 요청에 사용한다. Not for web UI, cross-platform frameworks, App Store screenshots, copy-only edits, or multi-flow UX friction discovery (use ux-flow-audit).",
       "category": "productivity"
     },
     {
@@ -113,7 +83,7 @@
     {
       "name": "project-wiki",
       "source": "./plugins/project-wiki",
-      "description": "Keep a local Obsidian wiki per project so the owner and the agent both get better at working together. It records each finished request as an episode with an owner-side and an agent-side retrospective, turns repeated corrections into lessons that move from candidate to adopted to encoded, keeps project knowledge, and runs retros. It creates the vault in `_context/wiki`, seeds it from earlier Claude/Codex transcripts, T3 threads, handoff notes, agent memory and git history without reading the same source twice, and lints it. Use for \"위키 만들어줘\", \"프로젝트 위키\", \"위키에 남겨줘\", \"이거 교훈으로 남겨줘\", \"교훈 정리\", \"위키 회고\", \"위키 검사\", \"지시를 어떻게 했어야 했나\", lessons learned, an Obsidian project journal, or a retrospective of past agent work. Not for session handoff (use handoff), code or API documentation, or editing notes in an unrelated Obsidian vault.",
+      "description": "Keep a local Obsidian wiki per project in `_context/wiki`: record each finished request as an episode with owner-side and agent-side retrospectives, turn repeated corrections into lessons, seed it from past transcripts, handoff notes, memory and git, run retros, and lint it. Use for \"프로젝트 위키\", \"위키 만들어줘\", \"위키에 남겨줘\", \"이거 교훈으로 남겨줘\", \"교훈 정리\", \"위키 회고\", \"위키 검사\", \"지시를 어떻게 했어야 했나\", or lessons learned from agent work. Not for session handoff (use handoff), API docs, or unrelated vaults.",
       "category": "productivity"
     },
     {
@@ -123,27 +93,15 @@
       "category": "productivity"
     },
     {
-      "name": "hillclimb-orchestrator",
-      "source": "./plugins/hillclimb-orchestrator",
-      "description": "General-purpose and metric-hillclimbing multi-agent orchestration using a readable orchestrator (such as Antigravity Gemini 4 Neon or Claude Opus) to supervise specialized high-capability workers on Codex (GPT 6.2 Astra), Claude Fable (claude-fable-5-2), or Antigravity (Gemini 4 Carbon). Supports two modes: (A) Hillclimb Mode for measurable metric/benchmark/latency/test optimization with eval verification, scoreboard check-ins, and Moonshot workers; and (B) General Orchestration Mode for feature implementation, deep debugging, large refactors, parallel fan-out, and cross-model implement+review pipelines with acceptance criteria and readable progress boards. Use whenever the user wants to orchestrate Codex/Astra, Claude Fable (페이블), or mixed workers without talking to raw worker threads directly. Skip for trivial one-step lookups or tiny edits that do not need workers.",
-      "category": "productivity"
-    },
-    {
-      "name": "plugin-doctor",
-      "source": "./plugins/plugin-doctor",
-      "description": "Diagnose and self-optimize MCP servers, CLIs, and agent skills for lower LLM token usage without breaking safety rules or tests. Scans SKILL.md and references/ load budgets, monolithic docs, live MCP tools/list schemas, pretty-printed CLI JSON, duplicate structuredContent payloads, missing delta/folding paths, and oversized screenshots, then compares before/after snapshots. \"plugin-doctor\", \"토큰 진단\", \"플러그인 닥터\", \"스킬 다이어트\", \"MCP 토큰 절감\", \"자가 개선 점검\"에 사용한다. 과거 세션 모델 선택 연습은 model-fit-review를 쓴다.",
-      "category": "productivity"
-    },
-    {
       "name": "tech-blog-writing",
       "source": "./plugins/tech-blog-writing",
-      "description": "Use when writing, drafting or editing a technical blog post in Korean, English or both from real engineering work (a release, a debugging session, a design decision, a measurement, agent session logs, commits or a changelog), so that the post has one claim, every number traces to evidence, limits and missed targets are stated, and each language reads as native text instead of a translation. 한국어·영어 기술 블로그 글을 작업 기록(릴리스, 디버깅, 설계 결정, 측정, 에이전트 세션 기록, 커밋, 변경 이력)으로 쓰거나 다듬을 때 사용한다. 개발 문서와 README는 korean-tech-writing, 제품 UI 문구는 korean-product-writing을 쓰고, 문학 창작·광고 문구·법률 문서는 제외한다.",
+      "description": "Write or edit a technical blog post in Korean, English or both from real engineering work (a release, debugging session, design decision, measurement, agent session logs, commits or a changelog), with one claim, every number traced to evidence, stated limits, and native text in each language. 릴리스·디버깅·설계 결정·측정·세션 기록·커밋으로 한국어·영어 기술 블로그 글을 쓰거나 다듬을 때 사용한다. 개발 문서와 README는 korean-tech-writing, 제품 UI 문구는 korean-product-writing을 쓰고, 문학 창작·광고 문구·법률 문서는 제외한다.",
       "category": "productivity"
     },
     {
       "name": "agent-context-audit",
       "source": "./plugins/agent-context-audit",
-      "description": "Audit unstructured agent-facing text in a repository (AGENTS.md, CLAUDE.md, GEMINI.md, skills, cursor and agent rules, architecture/spec docs), replace mechanically enforceable claims with executable code, types, lints, or tests, and empirically prove via blinded A/B/C ablation which remaining text earns its context window. \"agent-context-audit\", \"에이전트 문서 감사\", \"AGENTS.md 정리\", \"규칙을 린트/테스트로 치환\", \"컨텍스트 애블레이션\"에 사용한다. 규칙을 유지한 채 토큰 포맷만 압축하려면 plugin-doctor를 쓰고, 일반 제품 코드 리팩토링에는 쓰지 않는다.",
+      "description": "Audit what agents load. Prose audit: move enforceable rules in AGENTS.md, CLAUDE.md, GEMINI.md, skills and agent rules into lints, types or tests, then test the remaining text with a blinded A/B/C ablation. Token audit: measure and cut the context cost of skills, MCP schemas, CLI JSON and screenshots while keeping every rule. \"에이전트 문서 감사\", \"AGENTS.md 정리\", \"규칙을 린트/테스트로 치환\", \"컨텍스트 애블레이션\", \"토큰 진단\", \"스킬 다이어트\", \"MCP 토큰 절감\", \"플러그인 닥터\"에 사용한다. 제품 코드 리팩토링에는 쓰지 않는다.",
       "category": "productivity"
     },
     {
@@ -155,13 +113,13 @@
     {
       "name": "unslop",
       "source": "./plugins/unslop",
-      "description": "Audit, deterministically lint, and rewrite AI/agent slop across 23 locales (EN, KO, JA, ZH-CN/TW, DE/DE-CH, FR, ES, PT-BR/PT, IT, RU, PL, NL, SV, AR, FA, HE, TR, HI, ID, VI, TH) using a 3-tier gate (chatbot/sycophancy/self-explanatory meta-info/workflow residue, locale orthotypography, and co-occurrence syntactic clusters) while preserving facts and intent. 다국어 텍스트·문서·PR·답장의 AI 슬롭·자기 설명적 메타 정보(작성 안내, 읽는 시간·대상 독자 배너, 요약·진행 중계 라벨) 검사, 결정적 린트, 로캘 문장부호·어휘 교정에 사용한다. 한국어 개발 문서 초안 작성은 korean-tech-writing, 제품 UI 문구는 korean-product-writing, 장문 기술 블로그는 tech-blog-writing, 개발자 SNS 홍보는 dev-sns-launch, 저장소 에이전트 규칙 감사는 agent-context-audit을 쓴다.",
+      "description": "Lint and rewrite AI/agent slop in 23 locales (EN, KO, JA, ZH, European, Middle Eastern, South and Southeast Asian) while preserving facts: chatbot residue, sycophancy, self-explanatory meta-info, locale punctuation and vocabulary, and syntactic clusters. 문서·PR·답장의 AI 슬롭, 작성 안내·읽는 시간·진행 중계 라벨, 로캘 문장부호 검사와 교정에 사용한다. 한국어 개발 문서 작성은 korean-tech-writing, UI 문구는 korean-product-writing, 기술 블로그는 tech-blog-writing, SNS 홍보는 dev-sns-launch, 에이전트 규칙 감사는 agent-context-audit을 쓴다.",
       "category": "productivity"
     },
     {
       "name": "ux-flow-audit",
       "source": "./plugins/ux-flow-audit",
-      "description": "Walk existing user flows in a live product or codebase, extract user-felt UX friction themes with observed evidence, stop at an explicit user agreement gate to approve, re-scope, defer, or reject themes, then implement only agreed changes and re-verify on the same flows. 기존 동선에서 UX를 살펴보고 사용자 체감 문제 중심으로 주제를 추출해 동의받은 항목만 변경·재검증할 때 사용한다. \"기존 동선 UX 점검\", \"사용자 관점 문제 추출\", \"UX 문제 동의 후 개선\", \"유저 플로우 마찰 분석\"에 쓴다. Apple HIG·Liquid Glass 준수 점검은 apple-app-design-audit, 단일 화면 구조·조작 설계는 interface-first-design, 한국어 문구 전용 교정은 korean-product-writing, 초기 비주얼 디자인 시스템 설계는 design-workbench, 일반 코드 검토·리팩토링은 fstack·refactor를 쓴다.",
+      "description": "Walk a product's existing user flows, group the friction users feel into evidence-backed problem themes, stop for the user to approve, re-scope, defer or reject each theme, then change only approved ones and re-verify the same flows. \"기존 동선 UX 점검\", \"사용자 관점 문제 추출\", \"UX 문제 동의 후 개선\", \"유저 플로우 마찰 분석\"에 쓴다. HIG·Liquid Glass 점검은 apple-app-design-audit, 단일 화면 설계는 interface-first-design, 한국어 문구는 korean-product-writing, 디자인 시스템은 design-workbench, 코드 검토·리팩토링은 fstack·refactor를 쓴다.",
       "category": "productivity"
     }
   ]

@@ -12,9 +12,21 @@ claude plugin marketplace update oozoofrog-plugin
 
 푸시하지 않은 checkout은 저장소 루트에서 `claude plugin marketplace add "$PWD"`로 등록합니다. 설치 후 Claude Code를 다시 시작해야 스킬과 MCP 서버가 로드됩니다.
 
-MCP를 포함한 `swift-intelligence`와 `winpilot`은 Claude 매니페스트에 `${CLAUDE_PLUGIN_ROOT}` 기준의 MCP 설정을 따로 둡니다. Codex용 `.mcp.json`의 상대 경로는 Claude Code에서 Plugin 위치로 해석되지 않기 때문입니다. 두 설정의 실행 명령과 인자는 함께 갱신합니다. Codex 전용 `interface` 메타데이터와 `agents/openai.yaml`은 Claude Code에서 사용하지 않으며, `$<skill>` 대신 `/<plugin>:<skill>` 또는 설명 기반 자동 로드를 사용합니다.
+MCP를 포함한 `swift-intelligence`는 Claude 매니페스트에 `${CLAUDE_PLUGIN_ROOT}` 기준의 MCP 설정을 따로 둡니다. Codex용 `.mcp.json`의 상대 경로는 Claude Code에서 Plugin 위치로 해석되지 않기 때문입니다. 두 설정의 실행 명령과 인자는 함께 갱신합니다. Codex 전용 `interface` 메타데이터와 `agents/openai.yaml`은 Claude Code에서 사용하지 않으며, `$<skill>` 대신 `/<plugin>:<skill>` 또는 설명 기반 자동 로드를 사용합니다.
 
 ## Retired Plugins
+
+Marketplace에서 항목이 사라져도 기존 설치본은 제거되지 않습니다. 아래 이름을 설치했다면 `claude plugin uninstall <이름>@oozoofrog-plugin` 또는 `codex plugin remove <이름>@oozoofrog-plugin`으로 제거합니다.
+
+| 폐기한 Plugin | 대신 쓸 것 |
+| --- | --- |
+| `plugin-doctor` | [agent-context-audit](#agent-context-audit)의 토큰 감사 |
+| `openai-decisions`, `jev-client` | [decisions](#decisions). 명령 이름과 저장한 키는 그대로입니다. |
+| `hillclimb-orchestrator` | 지표 최적화와 워커 조율은 [fstack](#fstack) |
+| `high-council-implementation` | 여러 모델의 설계 비교와 검토는 [fstack](#fstack) |
+| `model-advisor` | 워커 모델 설정은 fstack의 `configure-models`, 지난 세션 회고는 [model-fit-review](#model-fit-review) |
+| `c4fy` | 없음. 마지막 버전은 0.3.0입니다. |
+| `winpilot` | 없음. 마지막 버전은 0.5.1입니다. `%LOCALAPPDATA%/WinPilot/`의 런타임은 자동으로 지워지지 않습니다. |
 
 `auto-flow`와 `guided-execution`은 폐기하여 더 이상 게시하지 않습니다. 여러 단계의 계획·분담·검증 작업에는 [graph-flow](https://github.com/oozoofrog/graph-flow)를 사용하세요. `evidence-first-engineering`도 폐기했습니다. 검증·근본 원인 수정·보고 방식은 [fstack](#fstack)이 이어받고, 코드 스타일은 프로젝트 관례를 따릅니다. 기존 설치본은 `claude plugin uninstall evidence-first-engineering@oozoofrog-plugin`과 `codex plugin remove evidence-first-engineering@oozoofrog-plugin`으로 제거합니다. 기존 설치본은 호스트의 Plugin 제거 기능으로 정리하세요. Codex에서는 제거 기능으로 설정과 캐시를 함께 정리합니다. Marketplace 항목 삭제만으로 설치본이 제거되지는 않습니다. `.agent-loop/` 작업 기록과 `_context/` 인계 문서 등 사용자 데이터는 보존합니다.
 
@@ -36,18 +48,6 @@ codex plugin marketplace add oozoofrog/graph-flow
 codex plugin add graph-flow@graph-flow
 ```
 
-## Hillclimb Orchestrator
-
-`hillclimb-orchestrator@oozoofrog-plugin` 0.1.0은 [Hillclimb Orchestrator 스킬](../plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/SKILL.md), [프롬프트·명령 템플릿](../plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/references/prompt-templates.md), 표준 라이브러리만 쓰는 읽기 전용 쿼터 확인 스크립트(`scripts/check-hillclimb-quota.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
-
-```sh
-codex plugin add hillclimb-orchestrator@oozoofrog-plugin
-# Claude Code
-claude plugin install hillclimb-orchestrator@oozoofrog-plugin
-```
-
-`scripts/check-hillclimb-quota.py`는 Python 3만 필요하며 `orca account list --json`과 `~/.gemini/antigravity-cli/quota-mirror/accounts/*.json`이 없어도 오류 없이 `unknown`으로 처리합니다. 자격증명이나 토큰 파일은 읽지 않습니다. 같은 스킬을 `~/.agents/skills/hillclimb-orchestrator` 등에 별도로 둔 경우 Plugin 설치본과 중복되지 않도록 하나만 유지하세요.
-
 ## Handoff
 
 `handoff@oozoofrog-plugin` 0.1.2는 작업 상태를 프로젝트 안의 `_context/handoff/<브랜치>.md`에 남기는 [인계 문서 스킬](../plugins/handoff/skills/handoff/SKILL.md)과 Claude Code 훅 3개(SessionStart, PreCompact, PostCompact)를 함께 설치합니다. 훅은 `claude-hooks/hooks.json`에 있고 Claude 매니페스트만 이를 가리킵니다. Codex에서는 스킬만 사용할 수 있습니다. Python 3과 Git이 필요하며, macOS에서는 `xcode-select --install`로 함께 설치됩니다.
@@ -61,7 +61,7 @@ claude plugin install handoff@oozoofrog-plugin
 
 ## Korean Tech Writing
 
-`korean-tech-writing@oozoofrog-plugin` 0.1.0은 스킬 2개를 설치합니다. [korean-tech-writing](../plugins/korean-tech-writing/skills/korean-tech-writing/SKILL.md)은 한국어 개발 문서를 쓰고, [pr-suggest](../plugins/korean-tech-writing/skills/pr-suggest/SKILL.md)는 PR 개선안을 suggestion 리뷰로 올립니다. 훅과 MCP 서버는 없습니다. `pr-suggest`에는 Python 3과 Git이 필요합니다. 호스트에 PR 도구가 없으면 GitHub CLI(`gh`)도 필요합니다.
+`korean-tech-writing@oozoofrog-plugin` 0.1.1은 스킬 2개를 설치합니다. [korean-tech-writing](../plugins/korean-tech-writing/skills/korean-tech-writing/SKILL.md)은 한국어 개발 문서를 쓰고, [pr-suggest](../plugins/korean-tech-writing/skills/pr-suggest/SKILL.md)는 PR 개선안을 suggestion 리뷰로 올립니다. 훅과 MCP 서버는 없습니다. `pr-suggest`에는 Python 3과 Git이 필요합니다. 호스트에 PR 도구가 없으면 GitHub CLI(`gh`)도 필요합니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -70,7 +70,7 @@ claude plugin install korean-tech-writing@oozoofrog-plugin
 
 ## Tech Blog Writing
 
-`tech-blog-writing@oozoofrog-plugin` 0.1.1은 [기술 블로그 글쓰기 스킬](../plugins/tech-blog-writing/skills/tech-blog-writing/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 1개(`check_parity.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다. 한국어·영어 글의 숫자와 코드를 맞춰 볼 때만 Python 3이 필요합니다.
+`tech-blog-writing@oozoofrog-plugin` 0.1.2은 [기술 블로그 글쓰기 스킬](../plugins/tech-blog-writing/skills/tech-blog-writing/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 1개(`check_parity.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다. 한국어·영어 글의 숫자와 코드를 맞춰 볼 때만 Python 3이 필요합니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -79,7 +79,7 @@ claude plugin install tech-blog-writing@oozoofrog-plugin
 
 ## Dev SNS Launch
 
-`dev-sns-launch@oozoofrog-plugin` 0.1.0은 [개발자 SNS 홍보·런칭 스킬](../plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md)과 표준 라이브러리 Python 가드레일 린터(`scripts/sns_guard.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+`dev-sns-launch@oozoofrog-plugin` 0.1.1은 [개발자 SNS 홍보·런칭 스킬](../plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md)과 표준 라이브러리 Python 가드레일 린터(`scripts/sns_guard.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -90,7 +90,7 @@ claude plugin install dev-sns-launch@oozoofrog-plugin
 
 ## Unslop
 
-`unslop@oozoofrog-plugin` 0.2.0은 23개 로캘(`de-CH` 포함 24개 표준 태그)을 지원하는 [다국어 슬롭 검사·교정 스킬](../plugins/unslop/skills/unslop/SKILL.md)과 표준 라이브러리 Python 3 린터(`scripts/unslop_lint.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+`unslop@oozoofrog-plugin` 0.2.1은 23개 로캘(`de-CH` 포함 24개 표준 태그)을 지원하는 [다국어 슬롭 검사·교정 스킬](../plugins/unslop/skills/unslop/SKILL.md)과 표준 라이브러리 Python 3 린터(`scripts/unslop_lint.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -103,7 +103,7 @@ Cursor에서는 이 저장소의 `.cursor-plugin/marketplace.json`에서 `unslop
 
 ## UX Flow Audit
 
-`ux-flow-audit@oozoofrog-plugin` 0.1.0은 기존 제품의 동선을 실제 실행해 사용자 체감 문제 주제를 추출하고 명시적 동의 후 승인된 항목만 변경·재검증하는 [UX 동선 점검 스킬](../plugins/ux-flow-audit/skills/ux-flow-audit/SKILL.md)과 [예시·반례 참고](../plugins/ux-flow-audit/skills/ux-flow-audit/references/examples.md)를 설치합니다. 훅과 MCP 서버, 번들 스크립트는 없습니다.
+`ux-flow-audit@oozoofrog-plugin` 0.1.1은 기존 제품의 동선을 실제 실행해 사용자 체감 문제 주제를 추출하고 명시적 동의 후 승인된 항목만 변경·재검증하는 [UX 동선 점검 스킬](../plugins/ux-flow-audit/skills/ux-flow-audit/SKILL.md)과 [예시·반례 참고](../plugins/ux-flow-audit/skills/ux-flow-audit/references/examples.md)를 설치합니다. 훅과 MCP 서버, 번들 스크립트는 없습니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -116,7 +116,7 @@ Cursor에서는 이 저장소의 `.cursor-plugin/marketplace.json`에서 `ux-flo
 
 ## Project Wiki
 
-`project-wiki@oozoofrog-plugin` 0.1.0은 [프로젝트 위키 스킬](../plugins/project-wiki/skills/project-wiki/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 4개(`wiki_init.py`, `wiki_sources.py`, `wiki_lint.py`, `wiki_guides.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다.
+`project-wiki@oozoofrog-plugin` 0.1.1은 [프로젝트 위키 스킬](../plugins/project-wiki/skills/project-wiki/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트 4개(`wiki_init.py`, `wiki_sources.py`, `wiki_lint.py`, `wiki_guides.py`)를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 씁니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -125,20 +125,9 @@ claude plugin install project-wiki@oozoofrog-plugin
 
 프로젝트에서 "위키 만들어줘"라고 하면 `_context/wiki`에 보관함을 만듭니다. 여러 프로젝트에 걸친 교훈용 전역 보관함은 `wiki_init.py --global <폴더>`로 한 번 만들며, 경로는 `~/.config/project-wiki/config.json`에 남습니다. 보관함은 Obsidian에서 "폴더를 보관함으로 열기"로 엽니다. 대시보드는 Bases 코어 플러그인이 필요합니다.
 
-## Model Advisor
-
-`model-advisor@oozoofrog-plugin` 0.1.1은 [모델 선택 스킬](../plugins/model-advisor/skills/model-advisor/SKILL.md)만 설치합니다. 훅과 MCP 서버는 없습니다. 백그라운드 세션으로 넘기려면 `claude` CLI가 필요하고, 넘길 프로젝트 폴더에서 `claude`를 한 번 실행해 신뢰를 승인해 두어야 합니다.
-
-```sh
-claude plugin marketplace add oozoofrog/oozoofrog-plugin
-claude plugin install model-advisor@oozoofrog-plugin
-```
-
-같은 스킬을 `~/.claude/skills/model-advisor`에 직접 둔 적이 있다면 둘 중 하나만 남깁니다. 둘 다 있으면 같은 요청에 두 스킬이 함께 후보로 뜹니다.
-
 ## Model Fit Review
 
-`model-fit-review@oozoofrog-plugin` 0.1.0은 [모델 적합성 검토 스킬](../plugins/model-fit-review/skills/model-fit-review/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 쓰지만, Haiku 분류기와 재실행 후보처럼 서브에이전트 모델을 고르는 단계는 Claude Code에서만 됩니다.
+`model-fit-review@oozoofrog-plugin` 0.1.1은 [모델 적합성 검토 스킬](../plugins/model-fit-review/skills/model-fit-review/SKILL.md)과 표준 라이브러리만 쓰는 Python 스크립트를 설치합니다. 훅과 MCP 서버는 없습니다. Claude Code와 Codex에서 같은 스킬을 쓰지만, Haiku 분류기와 재실행 후보처럼 서브에이전트 모델을 고르는 단계는 Claude Code에서만 됩니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -147,26 +136,22 @@ claude plugin install model-fit-review@oozoofrog-plugin
 
 T3 Code 상태 DB를 쓰면 스킬이 읽기 전용으로 사본을 만듭니다. 사본은 수 GB일 수 있으므로 여유 공간이 있는 위치를 고르고, 검토가 끝나면 지울지 묻습니다.
 
-## OpenAI Decisions
+## Decisions
 
-`openai-decisions@oozoofrog-plugin`은 [스킬](../plugins/openai-decisions/skills/openai-decisions/SKILL.md)만 제공합니다. 스킬에 들어 있는 `scripts/openai-decisions`(Python 3)가 공식 OpenAI CLI 1.51.2 이상의 `openai decisions create`를 호출하며, Codex와 Claude Code가 같은 명령을 씁니다. 터미널에서 바로 쓰려면 이 파일을 `~/.local/bin/openai-decisions`로 링크합니다. 실행할 수 없으면 [공식 CLI 직접 호출](../plugins/openai-decisions/skills/openai-decisions/references/cli.md)을 따릅니다. Plugin 설치는 MCP 서버·API 키·과금 계정을 자동 등록하지 않습니다. API 키는 기존 비밀 입력·자격증명 저장소로 전달하고 설정 파일이나 대화에 복사하지 않습니다.
-
-`openai-decisions` 0.3.0을 설치하려면 등록한 marketplace를 갱신한 뒤 선택한 Plugin을 추가합니다. marketplace가 없으면 먼저 `codex plugin marketplace add oozoofrog/oozoofrog-plugin --ref main`으로 등록합니다.
+`decisions@oozoofrog-plugin` 0.4.0은 [스킬](../plugins/decisions/skills/decisions/SKILL.md)만 제공합니다. MCP 서버·API 키·과금 계정은 등록하지 않습니다.
 
 ```sh
+claude plugin marketplace update oozoofrog-plugin
+claude plugin install decisions@oozoofrog-plugin
+# 또는 Codex
 codex plugin marketplace upgrade oozoofrog-plugin
-codex plugin add openai-decisions@oozoofrog-plugin
+codex plugin add decisions@oozoofrog-plugin
 ```
 
-기존 standalone 스킬 별칭은 새 소스로 연결할 수 있으며 도구 실행 경로와 인증 설정은 유지합니다.
-
-## WinPilot
-
-Windows x64에서 `codex plugin marketplace upgrade oozoofrog-plugin` 후 `codex plugin add winpilot@oozoofrog-plugin`을 실행합니다. marketplace가 없으면 `codex plugin marketplace add oozoofrog/oozoofrog-plugin --ref main`으로 먼저 등록합니다.
-
-WinPilot 0.5.1은 [스킬](../plugins/winpilot/skills/winpilot/SKILL.md)과 MCP 설정을 함께 제공합니다. 첫 서버 연결에서 GitHub Release의 독립 실행형 ZIP을 내려받아 SHA-256을 검증하고 `%LOCALAPPDATA%/WinPilot/0.5.1/`에 설치합니다. 별도 .NET 설치·Python·SDK는 실행에 필요하지 않습니다. 빌드·시험·오프라인 설치는 [개발 안내](../plugins/winpilot/skills/winpilot/references/development.md)를 따릅니다. unsigned 배포이며 Windows SmartScreen 승인이 필요할 수 있습니다.
-
-기존 `windows-pilot` 실행 파일명과 7개 MCP 도구명은 유지합니다. 기존 standalone 스킬·MCP 설정·개인 캡처·원본 폴더는 자동 삭제하지 않습니다. 동일 서버를 Plugin MCP와 수동 MCP 양쪽에 등록하지 마세요. 설치 상태와 현재 대화의 도구 노출은 별도로 확인하며 새 대화에서 `$winpilot`을 호출할 수 있습니다. [검증 범위](validation/winpilot.md)를 참고하세요.
+- `openai-decisions`(Python 3)는 스킬에 들어 있으며 공식 OpenAI CLI 1.51.2 이상이 필요합니다. 실행할 수 없으면 [공식 CLI 직접 호출](../plugins/decisions/skills/decisions/references/openai-cli.md)을 따릅니다.
+- `jev-client`는 저장소의 `tools/jev-client/Scripts/install.sh`로 빌드합니다. Swift 6과 macOS 14 이상이 필요합니다. 이 스크립트는 `~/.local/bin/openai-decisions` 링크도 만듭니다.
+- 이전 `openai-decisions` Plugin 경로를 가리키는 링크는 끊깁니다. `install.sh`를 다시 실행하거나 링크를 `plugins/decisions/skills/decisions/scripts/openai-decisions`로 바꿉니다.
+- 키체인에 저장한 키는 그대로 사용합니다. API 키를 설정 파일이나 대화에 복사하지 않습니다.
 
 ## Wild Reading Coach Builder
 
@@ -201,13 +186,13 @@ Swift Intelligence는 macOS, Command Line Tools를 포함한 Xcode, Python 3가 
 
 ## Local AI Studio
 
-버전 0.3.0은 별도 `whisper-cli`를 사용하는 [Whisper 전사·추정 타임스탬프 흐름](../plugins/local-ai-studio/skills/local-ai-studio/references/whisper.md)도 제공합니다. 기존 모델 재사용, crop 오프셋, DTW 실패와 정확도 한계를 구분합니다. 별도 CLI 지침이며 네이티브 앱 통합을 뜻하지 않습니다.
+별도 `whisper-cli`를 사용하는 [Whisper 전사·추정 타임스탬프 흐름](../plugins/local-ai-studio/skills/local-ai-studio/references/whisper.md)도 제공합니다. 기존 모델 재사용, crop 오프셋, DTW 실패와 정확도 한계를 구분합니다. 별도 CLI 지침이며 네이티브 앱 통합을 뜻하지 않습니다.
 
-`local-ai-studio`는 Local AI Studio를 사용한 이미지·음성·영상·음악·영어→한국어 번역 작업을 수행하는 skills-only Plugin `0.3.0`입니다. Local AI Studio 또는 온디바이스 모델 작업을 요청했는데 LocalAIHub나 필요한 모델 그룹이 없으면 현재 소스를 확인해 로컬에 설치한 뒤 결과를 검증·전달합니다. 일반 미디어 요청만으로 설치를 시작하지 않습니다. 새 작업에서 `$local-ai-studio` 또는 `$local-ai-studio:local-ai-studio`로 호출할 수 있으며 사용자가 선택한 도구·모델·출력 위치·형식을 우선합니다.
+`local-ai-studio`는 Local AI Studio를 사용한 이미지·음성·영상·음악·영어→한국어 번역 작업을 수행하는 skills-only Plugin입니다. Local AI Studio 또는 온디바이스 모델 작업을 요청했는데 LocalAIHub나 필요한 모델 그룹이 없으면 현재 소스를 확인해 로컬에 설치한 뒤 결과를 검증·전달합니다. 일반 미디어 요청만으로 설치를 시작하지 않습니다. 새 작업에서 `$local-ai-studio` 또는 `$local-ai-studio:local-ai-studio`로 호출할 수 있으며 사용자가 선택한 도구·모델·출력 위치·형식을 우선합니다.
 
 아직 푸시하지 않은 checkout을 시험하려면 저장소 루트에서 `codex plugin marketplace add "$PWD"`로 등록한 뒤 `codex plugin add local-ai-studio@oozoofrog-plugin`를 사용하세요. 기존 `oozoofrog-plugin` marketplace가 있으면 source가 원격인지 해당 checkout인지 먼저 확인합니다. Standalone을 선택하면 `plugins/local-ai-studio/skills/local-ai-studio/`를 skill-installer로 설치하되 Plugin과 중복 설치하지 않고 기존 전역 스킬을 임의로 덮어쓰지 않습니다.
 
-Plugin 설치 자체는 LocalAIHub나 모델을 설치하지 않습니다. 스킬을 호출해 로컬 작업을 요청하면 Apple Silicon/macOS와 저장 공간을 확인하고 [LocalAIHub 설치 절차](../plugins/local-ai-studio/skills/local-ai-studio/references/setup.md)로 필요한 소스·앱·모델 그룹을 준비할 수 있습니다. 이미 설치된 경우 `ai --help`, `ai status`, `ai models`와 선택 root/`AIHUB_ROOT`를 확인해 재다운로드를 피합니다. 참조 Mac의 `/Users/oozoofrog/AI/bin/ai`와 `/Users/oozoofrog/AI/LocalAIHub/README.md`는 발견 후보일 뿐 타 기기의 기본 경로가 아닙니다. 모델·생성 미디어·인증·runner·MCP·app·hook을 Plugin에 번들하지 않으며 marketplace `ON_INSTALL`도 모델 라이선스 동의나 인증을 대신하지 않습니다.
+Plugin 설치 자체는 LocalAIHub나 모델을 설치하지 않습니다. 스킬을 호출해 로컬 작업을 요청하면 Apple Silicon/macOS와 저장 공간을 확인하고 [LocalAIHub 설치 절차](../plugins/local-ai-studio/skills/local-ai-studio/references/setup.md)로 필요한 소스·앱·모델 그룹을 준비할 수 있습니다. 이미 설치된 경우 `ai --help`, `ai status`, `ai models`와 선택 root/`AIHUB_ROOT`를 확인해 재다운로드를 피합니다. 참조 Mac의 `~/AI/bin/ai`와 `~/AI/LocalAIHub/README.md`는 발견 후보일 뿐 타 기기의 기본 경로가 아닙니다. 모델·생성 미디어·인증·runner·MCP·app·hook을 Plugin에 번들하지 않으며 marketplace `ON_INSTALL`도 모델 라이선스 동의나 인증을 대신하지 않습니다.
 
 Qwen Image 2.1 설치 플래그는 사용자의 명시적 라이선스 동의 후에만 사용합니다. 24 GB Mac에서는 다른 app/UI 작업도 포함해 대형 생성 모델을 직렬로 실행합니다. TTS 출력 디렉터리·전사 stem·그 외 파일 경로의 차이와 `music --prompt`/bare `music`의 동작을 [명령 참고](../plugins/local-ai-studio/skills/local-ai-studio/references/cli-workflows.md)에 정리했습니다.
 
@@ -267,22 +252,9 @@ codex plugin list --marketplace oozoofrog-plugin --json
 
 새 대화에서 `$refactor` 또는 `$refactor:refactor`로 호출합니다. 기존 개인 `refactor` 스킬이 있다면 원본을 스킬 검색 경로 밖에 백업하고, Plugin 설치 경로와 내용 일치를 확인한 뒤 개인 사본을 제거합니다. 설치·활성화와 새 대화의 스킬 노출은 별도로 확인합니다. [리뷰와 검증 범위](validation/refactor.md)를 참고하세요.
 
-## Plugin Doctor
-
-`plugin-doctor@oozoofrog-plugin` 0.1.2은 [플러그인 닥터 스킬](../plugins/plugin-doctor/skills/plugin-doctor/SKILL.md)과 표준 라이브러리 Python 스캐너(`scripts/doctor_scan.py`)를 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다.
-
-```sh
-claude plugin marketplace add oozoofrog/oozoofrog-plugin
-claude plugin install plugin-doctor@oozoofrog-plugin
-# 또는 Codex
-codex plugin add plugin-doctor@oozoofrog-plugin
-```
-
-새 대화에서 `$plugin-doctor`로 호출해 대상 저장소의 토큰 진단(읽기 전용)이나 자가 개선(전후 스냅샷 비교 포함)을 실행합니다.
-
 ## Agent Context Audit
 
-`agent-context-audit@oozoofrog-plugin` 0.1.0은 [에이전트 컨텍스트 감사 스킬](../plugins/agent-context-audit/skills/agent-context-audit/SKILL.md), 표준 라이브러리 Python 도우미 2종(`scripts/inventory.py`, `scripts/ablation_kit.py`), [블라인드 애블레이션 프로토콜](../plugins/agent-context-audit/skills/agent-context-audit/references/ablation-protocol.md), 라우팅 eval(`evals/`)을 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다. Claude Code, Codex, Gemini CLI·Antigravity 공용으로 쓸 수 있습니다.
+`agent-context-audit@oozoofrog-plugin` 0.2.0은 [에이전트 컨텍스트 감사 스킬](../plugins/agent-context-audit/skills/agent-context-audit/SKILL.md)과 표준 라이브러리 Python 도우미 3종(`scripts/inventory.py`, `scripts/ablation_kit.py`, `scripts/token_scan.py`), 라우팅 eval(`evals/`)을 포함하는 skills-only Plugin입니다. 훅과 MCP 서버는 없습니다. 0.2.0부터 이전 `plugin-doctor`의 토큰 진단을 포함합니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin
@@ -291,7 +263,7 @@ claude plugin install agent-context-audit@oozoofrog-plugin
 codex plugin add agent-context-audit@oozoofrog-plugin
 ```
 
-Gemini CLI·Antigravity처럼 스킬 디렉터리를 직접 읽는 환경에서는 `plugins/agent-context-audit/skills/agent-context-audit/`를 스킬 검색 경로에 연결해 사용합니다. 기본 진입은 읽기 전용 인벤토리·분류(Phase 1)이며, 산문 삭제(Gate 1)와 A/B/C 애블레이션 실행(Gate 2)은 승인 후 진행합니다.
+Gemini CLI·Antigravity처럼 스킬 디렉터리를 직접 읽는 환경에서는 `plugins/agent-context-audit/skills/agent-context-audit/`를 스킬 검색 경로에 연결해 사용합니다. 산문 삭제(Gate 1), 애블레이션 실행(Gate 2), 토큰 절감 수정은 승인 후 진행합니다.
 
 ## 별도 Mac 자동화 프로젝트
 

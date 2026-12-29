@@ -11,7 +11,7 @@ Purpose: verify that `unslop` fires on multilingual AI-slop audits, deterministi
 
 ## Results
 
-Live `claude plugin eval` routing runs against fresh sessions are `not measured` yet.
+2026-12-29, `unslop` 0.2.1, Claude Code 2.1.358, `--ablation none`, 1 run per case: 13 of 13 cases passed (7 fired, 6 did not fire), $1.32 list price, 68 s with `-j 4`. One run per case shows no variance, and the runs did not load competing skills.
 
 ## Run
 

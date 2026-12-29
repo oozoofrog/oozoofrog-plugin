@@ -1,6 +1,6 @@
 # Notice
 
-This distribution adapts skill text, role briefs and scripts from pstack 0.15.48 (cursor/plugins, commit 41e4009). The retained fstack records and trace tools also draw on the works below.
+This distribution adapts skill text, role briefs and scripts from pstack 0.15.48 (cursor/plugins, commit 41e4009), with the Eval playbook and recipe updates of 0.15.51 (commit aa9d1df). The retained fstack records and trace tools also draw on the works below.
 
 ## pstack
 

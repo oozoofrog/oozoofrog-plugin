@@ -1,18 +1,29 @@
 """Unit tests for dev-sns-launch sns_guard.py mechanical guardrails."""
 from __future__ import annotations
 
+import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
 import sns_guard  # noqa: E402
+
+try:
+    import fcntl  # noqa: F401
+
+    HAS_FLOCK = True
+except ImportError:  # Windows
+    HAS_FLOCK = False
 
 
 BASE_NOW = datetime(2026, 12, 12, 12, 0, 0, tzinfo=timezone.utc)  # Saturday UTC
@@ -458,6 +469,219 @@ class PostPublishTests(unittest.TestCase):
             "telemetry_48h": {"impressions": 219, "reply_count": 0, "spam_replies_expanded": True},
         }
         self.assertTrue(sns_guard.check_postpublish(x_ok)["ok"])
+
+
+def run_main(argv: list[str]) -> tuple[int, dict]:
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        code = sns_guard.main(argv)
+    return code, json.loads(buf.getvalue())
+
+
+class FailClosedInputTests(unittest.TestCase):
+    def test_unreadable_explicit_profile_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / "profile.json"
+            profile.write_text("{}", encoding="utf-8")
+            os.chmod(profile, 0)
+            try:
+                if os.access(profile, os.R_OK):
+                    self.skipTest("running with privileges that ignore chmod 000")
+                code, out = run_main(["--profile", str(profile), "preflight", "--platform", "x"])
+            finally:
+                os.chmod(profile, 0o600)
+        self.assertEqual(1, code)
+        self.assertFalse(out["ok"])
+        self.assertIn("PermissionError", out["errors"][0])
+
+    def test_missing_explicit_profile_and_ledger_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out = run_main(["--profile", str(Path(tmp) / "nope.json"), "preflight", "--platform", "x"])
+            self.assertEqual(1, code)
+            self.assertFalse(out["ok"])
+            profile = Path(tmp) / "profile.json"
+            profile.write_text("{}", encoding="utf-8")
+            code, out = run_main(
+                ["--profile", str(profile), "--ledger", str(Path(tmp) / "nope.jsonl"), "preflight", "--platform", "x"]
+            )
+            self.assertEqual(1, code)
+            self.assertFalse(out["ok"])
+
+    def test_default_profile_permission_error_fails_closed_but_missing_is_empty(self) -> None:
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError(13, "Operation not permitted")):
+            code, out = run_main(["preflight", "--platform", "x"])
+        self.assertEqual(1, code)
+        self.assertFalse(out["ok"])
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(sns_guard, "DEFAULT_PROFILE_PATH", Path(tmp) / "absent.json"):
+                self.assertEqual({}, sns_guard.load_profile(None))
+
+    def test_unreadable_ledger_fails_closed_and_uncreated_profile_ledger_is_empty(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.jsonl"
+            profile = Path(tmp) / "profile.json"
+            profile.write_text(json.dumps({"ledger_path": str(ledger)}), encoding="utf-8")
+            code, out = run_main(["--profile", str(profile), "preflight", "--platform", "x"])
+            self.assertEqual(0, code, out)
+            ledger.write_text("", encoding="utf-8")
+            with mock.patch.object(Path, "read_text", autospec=True) as read_text:
+                def fake(path: Path, *a: object, **k: object) -> str:
+                    if path == ledger:
+                        raise PermissionError(13, "Operation not permitted")
+                    return profile.read_bytes().decode("utf-8")
+                read_text.side_effect = fake
+                code, out = run_main(["--profile", str(profile), "preflight", "--platform", "x"])
+        self.assertEqual(1, code)
+        self.assertFalse(out["ok"])
+        self.assertIn("ledger", out["errors"][0])
+
+
+@unittest.skipUnless(HAS_FLOCK, "fcntl.flock record requires POSIX")
+class RecordTests(unittest.TestCase):
+    def test_record_appends_compact_jsonl_under_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / "profile.json"
+            profile.write_text("{}", encoding="utf-8")
+            ledger = Path(tmp) / "sub" / "ledger.jsonl"
+            code, out = run_main(
+                ["--profile", str(profile), "--ledger", str(ledger), "record", "--platform", "threads",
+                 "--kind", "comment", "--status", "visible", "--date", "2026-12-12T11:00:00Z",
+                 "--community", "swift", "--note", "답글 남김"]
+            )
+            self.assertEqual(0, code, out)
+            self.assertTrue(out["ok"])
+            self.assertEqual("threads", out["recorded"]["platform"])
+            code, out = run_main(
+                ["--profile", str(profile), "--ledger", str(ledger), "record", "--platform", "linkedin",
+                 "--kind", "post", "--status", "pending"]
+            )
+            self.assertEqual(0, code, out)
+            lines = ledger.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(2, len(lines))
+            first = json.loads(lines[0])
+            self.assertEqual("답글 남김", first["note"])
+            self.assertIn("답글 남김", lines[0])  # ensure_ascii=False
+            self.assertNotIn(": ", lines[0])  # compact separators
+            sns_guard.parse_iso(json.loads(lines[1])["date"])
+            self.assertTrue((ledger.parent / "ledger.jsonl.lock").exists())
+            self.assertEqual(2, len(sns_guard.load_ledger(ledger)))
+
+    def test_record_rejects_bad_date_and_takes_exclusive_flock(self) -> None:
+        import fcntl
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.jsonl"
+            res = sns_guard.record_entry(ledger, platform="x", kind="promo", status="visible", date="yesterday")
+            self.assertFalse(res["ok"])
+            self.assertFalse(ledger.exists())
+
+            calls: list[int] = []
+            real_flock = fcntl.flock
+            with mock.patch.object(fcntl, "flock", side_effect=lambda fd, op: (calls.append(op), real_flock(fd, op))):
+                res = sns_guard.record_entry(ledger, platform="x", kind="post", status="visible")
+            self.assertTrue(res["ok"])
+            self.assertEqual([fcntl.LOCK_EX, fcntl.LOCK_UN], calls)
+
+    def test_record_requires_ledger_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / "profile.json"
+            profile.write_text("{}", encoding="utf-8")
+            code, out = run_main(
+                ["--profile", str(profile), "record", "--platform", "x", "--kind", "post", "--status", "visible"]
+            )
+        self.assertEqual(1, code)
+        self.assertFalse(out["ok"])
+
+
+class NewPlatformAndSafetyGateTests(unittest.TestCase):
+    def test_threads_and_linkedin_preflight_and_check(self) -> None:
+        for platform in ("threads", "linkedin"):
+            res = sns_guard.check_preflight(
+                platform=platform, kind="comment", community=None, profile=sample_profile(), ledger=[], now=BASE_NOW
+            )
+            self.assertTrue(res["ok"], res)
+        ok = sns_guard.check_draft(
+            {"platform": "threads", "kind": "comment", "language": "en", "body": "Shipped the parser fix today."},
+            sample_profile(),
+        )
+        self.assertTrue(ok["ok"], ok)
+        too_long = sns_guard.check_draft(
+            {"platform": "threads", "kind": "comment", "language": "en", "body": "a" * 501}, sample_profile()
+        )
+        self.assertTrue(any("exceeds 500" in e for e in too_long["errors"]))
+        li = sns_guard.check_draft(
+            {"platform": "linkedin", "kind": "comment", "language": "en", "body": "b" * 3001}, sample_profile()
+        )
+        self.assertTrue(any("exceeds 3000" in e for e in li["errors"]))
+        unknown = sns_guard.check_draft({"platform": "myspace", "kind": "comment", "body": "hi"}, sample_profile())
+        self.assertFalse(unknown["ok"])
+
+    def test_x_backtick_and_hex_color_warnings(self) -> None:
+        res = sns_guard.check_draft(
+            {"platform": "x", "kind": "comment", "language": "en", "body": "Set `tint` to #FF5733 and #abc now"},
+            sample_profile(),
+        )
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(any("backticks" in w for w in res["warnings"]))
+        hex_warn = [w for w in res["warnings"] if "hex color" in w]
+        self.assertEqual(1, len(hex_warn))
+        self.assertIn("#FF5733", hex_warn[0])
+        self.assertIn("#abc", hex_warn[0])
+        clean = sns_guard.check_draft(
+            {"platform": "x", "kind": "comment", "language": "en", "body": "Fixed issue #1234 in #SwiftUI"},
+            sample_profile(),
+        )
+        self.assertFalse(any("hex color" in w or "backticks" in w for w in clean["warnings"]), clean)
+
+    def test_help_removed_circuit_breaker(self) -> None:
+        ledger = [
+            {
+                "date": (BASE_NOW - timedelta(days=2)).isoformat(),
+                "platform": "reddit",
+                "community": "r/SwiftUI",
+                "kind": "help",
+                "status": "removed",
+            }
+        ]
+        blocked = sns_guard.check_preflight(
+            platform="reddit", kind="help", community="r/swiftui", profile=sample_profile(), ledger=ledger, now=BASE_NOW
+        )
+        self.assertFalse(blocked["ok"])
+        self.assertTrue(any("circuit-breaker" in e for e in blocked["errors"]))
+        other_sub = sns_guard.check_preflight(
+            platform="reddit", kind="help", community="r/iOSProgramming", profile=sample_profile(), ledger=ledger, now=BASE_NOW
+        )
+        self.assertTrue(other_sub["ok"], other_sub)
+        resolved = sns_guard.check_preflight(
+            platform="reddit",
+            kind="help",
+            community="r/SwiftUI",
+            profile=sample_profile(),
+            ledger=[dict(ledger[0], resolved=True)],
+            now=BASE_NOW,
+        )
+        self.assertTrue(resolved["ok"], resolved)
+
+    def test_help_rapid_fire_pacing_gate(self) -> None:
+        def ledger_at(minutes: float) -> list[dict]:
+            return [
+                {
+                    "date": (BASE_NOW - timedelta(minutes=minutes)).isoformat(),
+                    "platform": "reddit",
+                    "community": "r/iOSProgramming",
+                    "kind": "help",
+                    "status": "visible",
+                }
+            ]
+
+        blocked = sns_guard.check_preflight(
+            platform="reddit", kind="help", community="r/SwiftUI", profile=sample_profile(), ledger=ledger_at(9), now=BASE_NOW
+        )
+        self.assertIn("Rapid-fire pacing gate: <10m since last activity on reddit", blocked["errors"])
+        allowed = sns_guard.check_preflight(
+            platform="reddit", kind="help", community="r/SwiftUI", profile=sample_profile(), ledger=ledger_at(11), now=BASE_NOW
+        )
+        self.assertTrue(allowed["ok"], allowed)
 
 
 class CLISmokeTests(unittest.TestCase):

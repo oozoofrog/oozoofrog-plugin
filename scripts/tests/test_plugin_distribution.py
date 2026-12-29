@@ -43,7 +43,7 @@ class PluginDistributionTests(unittest.TestCase):
         self.assertEqual("oozoofrog-plugin", marketplace["name"])
         self.assertEqual("oozoofrog-plugin", marketplace["interface"]["displayName"])
         self.assertEqual(
-            ['swift-intelligence', 'local-ai-studio', 'jev-client', 'korean-product-writing', 'interface-first-design', 'winpilot', 'c4fy', 'refactor', 'high-council-implementation', 'openai-decisions', 'handoff', 'model-advisor', 'model-fit-review', 'apple-app-design-audit', 'review-moment', 'wild-reading-coach-builder', 'fstack', 'project-wiki', 'korean-tech-writing', 'hillclimb-orchestrator', 'plugin-doctor', 'tech-blog-writing', 'agent-context-audit', 'dev-sns-launch', 'unslop', 'ux-flow-audit'],
+            ['swift-intelligence', 'local-ai-studio', 'korean-product-writing', 'interface-first-design', 'refactor', 'decisions', 'handoff', 'model-fit-review', 'apple-app-design-audit', 'review-moment', 'wild-reading-coach-builder', 'fstack', 'project-wiki', 'korean-tech-writing', 'tech-blog-writing', 'agent-context-audit', 'dev-sns-launch', 'unslop', 'ux-flow-audit'],
             [plugin["name"] for plugin in marketplace["plugins"]],
         )
         for entry in marketplace["plugins"]:
@@ -100,10 +100,10 @@ class PluginDistributionTests(unittest.TestCase):
                     ]
                     self.assertEqual(expected_args, server["args"])
 
-    def test_openai_decisions_distribution(self) -> None:
+    def test_decisions_distribution(self) -> None:
         from test_document_links import local_targets
-        source = skill_root("openai-decisions")
-        plugin = REPO_ROOT / "plugins/openai-decisions"
+        source = skill_root("decisions")
+        plugin = REPO_ROOT / "plugins/decisions"
         manifest = json.loads((plugin / ".codex-plugin/plugin.json").read_text())
         metadata = {}
         for line in (source / "agents/openai.yaml").read_text().splitlines():
@@ -297,141 +297,23 @@ class PluginDistributionTests(unittest.TestCase):
                                 cwd=source, capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr[-2000:])
 
-    def test_hillclimb_orchestrator_distribution(self) -> None:
-        from test_document_links import local_targets
-        source = skill_root("hillclimb-orchestrator")
-        plugin = REPO_ROOT / "plugins/hillclimb-orchestrator"
-        expected = {
-            "SKILL.md",
-            "agents/openai.yaml",
-            "references/prompt-templates.md",
-            "scripts/check-hillclimb-quota.py",
-            "tests/test_check_hillclimb_quota.py",
-        }
-        self.assertEqual(expected, set(tree_files(source)))
-        self.assertEqual(
-            {".codex-plugin/plugin.json", ".claude-plugin/plugin.json"}
-            | {f"skills/hillclimb-orchestrator/{path}" for path in expected},
-            set(tree_files(plugin)),
-        )
-        codex = json.loads((plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual("hillclimb-orchestrator", codex["name"])
-        self.assertEqual("0.1.1", codex["version"])
-        self.assertEqual("./skills/", codex["skills"])
-        for key in ("mcpServers", "apps", "hooks"):
-            self.assertNotIn(key, codex)
-        raw_desc = (source / "SKILL.md").read_text(encoding="utf-8").split("description: ", 1)[1].splitlines()[0]
-        description = json.loads(raw_desc) if raw_desc.startswith('"') else raw_desc
-        self.assertEqual(description, codex["description"])
-        self.assertEqual(description, codex["interface"]["longDescription"])
-        self.assertIn(description, (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
-        self.assertIn("hillclimb-orchestrator", (REPO_ROOT / "README.ko.md").read_text(encoding="utf-8"))
-        self.assertIn("hillclimb-orchestrator", (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
-        self.assertIn("hillclimb-orchestrator", (REPO_ROOT / "docs/plugin-installation.md").read_text(encoding="utf-8"))
-        metadata = {}
-        for line in (source / "agents/openai.yaml").read_text(encoding="utf-8").splitlines():
-            if line.startswith("  ") and ": " in line:
-                key, value = line.strip().split(": ", 1)
-                metadata[key] = json.loads(value)
-        for yaml_key, json_key in (("display_name", "displayName"), ("short_description", "shortDescription")):
-            self.assertEqual(metadata[yaml_key], codex["interface"][json_key])
-        self.assertTrue(25 <= len(metadata["short_description"]) <= 64)
-        self.assertEqual([metadata["default_prompt"]], codex["interface"]["defaultPrompt"])
-        self.assertIn("$hillclimb-orchestrator", metadata["default_prompt"])
-        self.assertLessEqual(len(metadata["default_prompt"]), 128)
-        quota_script = source / "scripts/check-hillclimb-quota.py"
-        self.assertTrue(quota_script.stat().st_mode & 0o111)
-        mode = subprocess.run(
-            ["git", "ls-files", "-s", "plugins/hillclimb-orchestrator/skills/hillclimb-orchestrator/scripts/check-hillclimb-quota.py"],
-            cwd=REPO_ROOT, capture_output=True, text=True,
-        ).stdout.split(" ", 1)[0]
-        if mode:
-            self.assertEqual("100755", mode)
-        for path in plugin.rglob("*"):
-            self.assertFalse(path.is_symlink(), path)
-            if path.is_file() and path.suffix in {".md", ".py", ".json", ".yaml"}:
-                text = path.read_text(encoding="utf-8")
-                for marker in ("/Volumes/", "/Users/", "/home/", "@gmail"):
-                    self.assertNotIn(marker, text, (path, marker))
-        for document in source.rglob("*.md"):
-            for target in local_targets(document.read_text(encoding="utf-8")):
-                self.assertTrue((document.parent / target).is_file(), (document, target))
-        result = subprocess.run(
-            [sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "tests"],
-            cwd=source, capture_output=True, text=True,
-        )
-        self.assertEqual(0, result.returncode, result.stderr[-2000:])
-
-    def test_plugin_doctor_distribution(self) -> None:
-        from test_document_links import local_targets
-        source = skill_root("plugin-doctor")
-        plugin = REPO_ROOT / "plugins/plugin-doctor"
-        expected = {
-            "SKILL.md",
-            "agents/openai.yaml",
-            "references/checks-and-prescriptions.md",
-            "references/safety-gates.md",
-            "scripts/doctor_scan.py",
-            "tests/test_doctor.py",
-        }
-        self.assertEqual(expected, set(tree_files(source)))
-        self.assertEqual(
-            {".codex-plugin/plugin.json", ".claude-plugin/plugin.json"}
-            | {f"skills/plugin-doctor/{path}" for path in expected},
-            set(tree_files(plugin)),
-        )
-        codex = json.loads((plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual("./skills/", codex["skills"])
-        for key in ("mcpServers", "apps", "hooks"):
-            self.assertNotIn(key, codex)
-        description = (source / "SKILL.md").read_text(encoding="utf-8").split("description: ", 1)[1].splitlines()[0]
-        self.assertEqual(description, codex["description"])
-        self.assertEqual(description, codex["interface"]["longDescription"])
-        self.assertIn(description, (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
-        self.assertIn("plugin-doctor", (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
-        metadata = {}
-        for line in (source / "agents/openai.yaml").read_text(encoding="utf-8").splitlines():
-            if line.startswith("  ") and ": " in line:
-                key, value = line.strip().split(": ", 1)
-                metadata[key] = json.loads(value)
-        for yaml_key, json_key in (("display_name", "displayName"), ("short_description", "shortDescription")):
-            self.assertEqual(metadata[yaml_key], codex["interface"][json_key])
-        self.assertEqual([metadata["default_prompt"]], codex["interface"]["defaultPrompt"])
-        self.assertIn("$plugin-doctor", metadata["default_prompt"])
-        self.assertLessEqual(len(metadata["default_prompt"]), 128)
-        mode = subprocess.run(
-            ["git", "ls-files", "-s", "plugins/plugin-doctor/skills/plugin-doctor/scripts/doctor_scan.py"],
-            cwd=REPO_ROOT, capture_output=True, text=True,
-        ).stdout.split(" ", 1)[0]
-        if mode:
-            self.assertEqual("100755", mode)
-        for path in plugin.rglob("*"):
-            self.assertFalse(path.is_symlink(), path)
-            if path.is_file() and path.suffix in {".md", ".py", ".json", ".yaml"}:
-                content = path.read_text(encoding="utf-8")
-                for bad in ("/Volumes/", "/Users/", "/home/", "@gmail"):
-                    self.assertNotIn(bad, content, (path, bad))
-        for document in source.rglob("*.md"):
-            for target in local_targets(document.read_text(encoding="utf-8")):
-                self.assertTrue((document.parent / target).is_file(), (document, target))
-        result = subprocess.run(
-            [sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "tests"],
-            cwd=source, capture_output=True, text=True,
-        )
-        self.assertEqual(0, result.returncode, result.stderr[-2000:])
-
     def test_agent_context_audit_distribution(self) -> None:
         from test_document_links import local_targets
         source = skill_root("agent-context-audit")
         plugin = REPO_ROOT / "plugins/agent-context-audit"
         expected = {
             "SKILL.md",
+            "NOTICE.md",
             "agents/openai.yaml",
             "references/ablation-protocol.md",
             "scripts/inventory.py",
             "scripts/ablation_kit.py",
             "tests/test_inventory.py",
             "tests/test_ablation_kit.py",
+            "references/token-checks.md",
+            "references/token-safety-gates.md",
+            "scripts/token_scan.py",
+            "tests/test_token_scan.py",
         }
         self.assertEqual(expected, set(tree_files(source)))
         self.assertEqual(
@@ -470,6 +352,7 @@ class PluginDistributionTests(unittest.TestCase):
         for rel_script in (
             "plugins/agent-context-audit/skills/agent-context-audit/scripts/inventory.py",
             "plugins/agent-context-audit/skills/agent-context-audit/scripts/ablation_kit.py",
+            "plugins/agent-context-audit/skills/agent-context-audit/scripts/token_scan.py",
         ):
             self.assertTrue((REPO_ROOT / rel_script).stat().st_mode & 0o111, rel_script)
             mode = subprocess.run(
@@ -492,66 +375,6 @@ class PluginDistributionTests(unittest.TestCase):
         )
         self.assertEqual(0, result.returncode, result.stderr[-2000:])
 
-    def test_c4fy_distribution(self) -> None:
-        source = mirror = skill_root("c4fy")
-        manifest = json.loads((REPO_ROOT / "plugins/c4fy/.codex-plugin/plugin.json").read_text())
-        self.assertEqual(manifest["version"], json.loads((source / "package.json").read_text())["version"])
-        self.assertIn("description: " + manifest["description"], (source / "SKILL.md").read_text())
-        self.assertEqual(manifest["description"], manifest["interface"]["longDescription"])
-        self.assertIn("$c4fy", (source / "agents/openai.yaml").read_text())
-        self.assertIn("C1/C2/C3/C4", (REPO_ROOT / "README.md").read_text())
-        self.assertIn("C1·C2·C3·C4", (source / "agents/openai.yaml").read_text())
-        self.assertIn("code", (source / "references/model.md").read_text())
-        for name in ("bin/c4fy.mjs", "lib/model.mjs", "lib/layout.mjs", "lib/render.mjs",
-                     "assets/viewer.js", "assets/viewer.css", "references/model.md", "LICENSE"):
-            self.assertTrue((mirror / name).is_file(), name)
-        self.assertTrue((mirror / "bin/c4fy.mjs").stat().st_mode & 0o111)
-        self.assertNotIn("dependencies", json.loads((source / "package.json").read_text()))
-
-    def test_c4fy_documented_scope_matches_ui_levels(self) -> None:
-        metadata = (skill_root("c4fy") / "agents/openai.yaml").read_text(encoding="utf-8")
-        short = next(line.split(": ", 1)[1] for line in metadata.splitlines()
-                     if line.strip().startswith("short_description:"))
-        levels = re.findall(r"\bC[1-4]\b", json.loads(short))
-        self.assertEqual(["C1", "C2", "C3", "C4"], levels)
-        for name, code_scope in (("README.md", "optional component-level code structure"),
-                                 ("README.ko.md", "컴포넌트 내부의 코드")):
-            with self.subTest(document=name):
-                section = (REPO_ROOT / name).read_text(encoding="utf-8").split("## C4fy\n", 1)[1].split("\n## ", 1)[0]
-                self.assertIn("/".join(levels), section)
-                self.assertIn(code_scope, section)
-                self.assertNotRegex(section, r"C4 코드[^.\n]*(?:대상이 아닙니다|제외)")
-
-    def test_winpilot_distribution(self) -> None:
-        from test_document_links import local_targets
-        plugin = REPO_ROOT / "plugins/winpilot"
-        source = skill_root("winpilot")
-        manifest = json.loads((plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
-        runtime = json.loads((source / "runtime/distribution.json").read_text())
-        self.assertEqual(manifest["version"].split("+")[0], runtime["version"])
-        self.assertIn("windows-pilot.exe", runtime["files"])
-        self.assertRegex(runtime["sha256"], r"^[a-f0-9]{64}$")
-        self.assertIn("<Version>" + runtime["version"] + "</Version>", (source / "tool/WindowsPilot.csproj").read_text())
-        config = json.loads((plugin / ".mcp.json").read_text())["mcpServers"]["winpilot"]
-        self.assertTrue((plugin / config["args"][2]).is_file())
-        self.assertEqual("-Stdio", config["args"][3])
-        metadata = dict(line.strip().split(": ", 1) for line in (source / "agents/openai.yaml").read_text(encoding="utf-8").splitlines() if line.startswith("  "))
-        self.assertEqual(json.loads(metadata["display_name"]), manifest["interface"]["displayName"])
-        self.assertEqual(json.loads(metadata["short_description"]), manifest["interface"]["shortDescription"])
-        self.assertIn(json.loads(metadata["default_prompt"]), manifest["interface"]["defaultPrompt"])
-        self.assertIn("WinPilot", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
-        self.assertIn("WinPilot", (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
-        for root in (source,):
-            for document in root.rglob("*.md"):
-                if any(part in {"evidence", "bin", "obj", "artifacts"} for part in document.relative_to(root).parts):
-                    continue
-                for target in local_targets(document.read_text(encoding="utf-8")):
-                    self.assertTrue((document.parent / target).exists(), (document, target))
-        files = tracked_files(source)
-        self.assertFalse(any(part in {"bin", "obj", "artifacts", "evidence"} for name in files for part in Path(name).parts))
-        self.assertNotIn("game-start-reference.png", runtime["files"])
-
-
     def test_mac_automation_packages_are_external(self) -> None:
         for name in ("mac-computer-use", "simulator-pilot"):
             self.assertFalse((REPO_ROOT / name).exists())
@@ -573,7 +396,9 @@ class PluginDistributionTests(unittest.TestCase):
                      "ponytail-beck-tdd", "unreal-agent",
                      "team-coordination", "audit", "outcome-brief", "verify-work",
                      "choice-interview", "obsidian-projects", "korean-travel-guidebook",
-                     "auto-flow", "guided-execution", "evidence-first-engineering"):
+                     "auto-flow", "guided-execution", "evidence-first-engineering",
+                     "winpilot", "c4fy", "model-advisor", "high-council-implementation",
+                     "hillclimb-orchestrator", "plugin-doctor", "jev-client", "openai-decisions"):
             self.assertFalse((REPO_ROOT / name / "SKILL.md").exists())
             self.assertFalse((REPO_ROOT / "plugins" / name / ".codex-plugin" / "plugin.json").exists())
 
@@ -593,7 +418,7 @@ class PluginDistributionTests(unittest.TestCase):
                 self.assertFalse(path.is_symlink(), path)
         manifest = json.loads((plugin / ".codex-plugin" / "plugin.json").read_text())
         self.assertEqual(source.name, manifest["name"])
-        self.assertEqual("0.3.1", manifest["version"].split("+")[0])
+        self.assertEqual("0.3.2", manifest["version"].split("+")[0])
         self.assertEqual("./skills/", manifest["skills"])
         for key in ("mcpServers", "apps", "hooks"):
             self.assertNotIn(key, manifest)

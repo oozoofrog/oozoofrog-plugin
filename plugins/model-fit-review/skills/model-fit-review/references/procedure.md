@@ -71,7 +71,7 @@ python3 -I <S>/export_items.py --data <R>/data --calib 40 --seed 7
 Every item has a `kind`: `reaction` or `steer`. `calib.jsonl` is a random sample of reaction items (fixed seed). Model names and ids are masked as `[model]` in all text.
 
 1. Hand-label every item in `calib.jsonl` with the follow-up rubric in [rubrics.md](rubrics.md). Save `{item_id: label}` to `<R>/data/labels_hand.json`.
-2. Give Haiku 5.5 subagents the rubric and the items only, in batches of about 200. Use the follow-up rubric for `reaction` items and the steer rubric for `steer` items. Include the calibration items blind among them. Never pass `key.json`; it links items to runs and models.
+2. Give Haiku subagents the rubric and the items only, in batches of about 200. Use the follow-up rubric for `reaction` items and the steer rubric for `steer` items. Include the calibration items blind among them. Never pass `key.json`; it links items to runs and models.
 3. Compare Haiku labels with the hand labels on the calibration items (reactions only). Record exact agreement and fix-vs-not agreement.
 4. At ≥ 85 % exact agreement, use Haiku reaction labels as data. Below it, use them only to pick card candidates, report no rates from them, and say so. Steer labels are not calibrated; report steer counts as indicative only.
 5. For the task-type rubric, run `export_items.py --data <R>/data --episodes --calib 30` after phase D. It writes `episode_items.jsonl` (first 6 requests of each episode, each cut at 220 characters, and `n_requests`), `episode_calib.jsonl` and `episode_key.json`. The same 85 % gate applies. Long episodes often mix kinds of work; one label per episode is a weak premise, so expect lower agreement.
@@ -94,7 +94,7 @@ Write cards per [cards.md](cards.md). Read every run of a chosen episode by hand
 
 ## F. Round 1 (baseline)
 
-Ask one card per AskUserQuestion question, options Haiku 5.5 / Sonnet 5.5 / Opus 5.5 / Fable 5.2. Show the card's question text only (no actual model, outcome or reference). Store picks in `<R>/cards/round1_picks.json` before showing anything else. Then reveal each card's actual model, outcome, reference and lesson, and score:
+Ask one card per AskUserQuestion question, options Haiku / Sonnet / Opus / Fable. Show the card's question text only (no actual model, outcome or reference). Store picks in `<R>/cards/round1_picks.json` before showing anything else. Then reveal each card's actual model, outcome, reference and lesson, and score:
 
 ```sh
 python3 -I <S>/score_practice.py --cards <R>/cards/cards.json --picks <R>/cards/round1_picks.json --round 1

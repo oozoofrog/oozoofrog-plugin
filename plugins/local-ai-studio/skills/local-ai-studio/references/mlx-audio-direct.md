@@ -8,9 +8,9 @@ On the reference Mac these paths are discovery candidates, not defaults for othe
 
 | Item | Reference path | Check |
 | --- | --- | --- |
-| Python environment | `/Volumes/eyedisk/AI/Environments/mlx-audio-py312/bin/python` | `importlib.metadata.version("mlx-audio")` (0.5.5 on 2026-11-30) |
-| Launchers | `/Volumes/eyedisk/AI/bin/qwen3-tts`, `/Volumes/eyedisk/AI/bin/qwen3-asr` | Read the script: it sets the Hugging Face caches under `/Volumes/eyedisk/AI/Cache` and calls `mlx_audio.tts.generate` or `mlx_audio.stt.generate` |
-| Models | `/Volumes/eyedisk/AI/Models/MLX-Audio/` | List the folder before a run |
+| Python environment | `~/AI/Environments/mlx-audio-py312/bin/python` | `importlib.metadata.version("mlx-audio")` (0.5.5 on 2026-11-30) |
+| Launchers | `~/AI/bin/qwen3-tts`, `~/AI/bin/qwen3-asr` | Read the script: it sets the Hugging Face caches under `~/AI/Cache` and calls `mlx_audio.tts.generate` or `mlx_audio.stt.generate` |
+| Models | `~/AI/Models/MLX-Audio` | List the folder before a run |
 
 Models in that folder:
 
@@ -29,7 +29,7 @@ Set `HF_HUB_OFFLINE=1` when the model folders are local so that a run does not r
 A storage cleanup can remove a model folder. Search the mounted volumes and any storage manifest first. If the folder is gone, tell the user the model, source and size, then restore it to the same path with the environment's `huggingface_hub`:
 
 ```sh
-HF_HOME=/Volumes/eyedisk/.cache/huggingface TMPDIR=/Volumes/eyedisk/tmp \
+HF_HOME=~/AI/Cache/huggingface TMPDIR=/Volumes/InternalFast/tmp \
   "$PY" -c "from huggingface_hub import snapshot_download; snapshot_download('mlx-community/Qwen3-ForcedAligner-0.6B-8bit', local_dir='$MODELS/Qwen3-ForcedAligner-0.6B-8bit')"
 ```
 
@@ -50,7 +50,7 @@ Times are relative to the crop. Add the crop start to place a word in the full a
 
 ## Project integration: swift-evolutions
 
-`/Volumes/eyedisk/develop/content/swift-evolutions` uses this runtime for every Korean narration.
+`~/develop/content/swift-evolutions` uses this runtime for every Korean narration.
 
 - `pnpm evo voice <id> --tts qwen3-clone` writes a job file and runs `scripts/qwen3_tts_batch.py` with the environment above. It clones the registered voice in `secrets/voice-profile/` with the Base model. Then it aligns each sentence with the ForcedAligner.
 - The aligner is mandatory for cloned Korean sentences that end in 다. The batch script uses the aligned pause to release the final vowel and to remove the disposable opening lead-in. Without the aligner the command stops.

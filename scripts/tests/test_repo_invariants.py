@@ -16,6 +16,8 @@ EXCLUDED_WALK_PARTS = {"node_modules", "__pycache__", ".git", "evidence"}
 EXCLUDED_LINK_PARTS = {"node_modules", "__pycache__", ".git", "evidence", "examples", "evals", "assets"}
 FORBIDDEN_PERSONAL_MARKERS = ("/Users/", "@gmail")
 NON_DIRECT_SCRIPT_SUFFIXES = {".ts"}
+# Hosts load every description into every session and cut the ones that do not fit.
+MAX_DESCRIPTION_CHARS = 500
 
 
 def parse_openai_yaml(text: str) -> dict[str, str]:
@@ -40,6 +42,19 @@ def find_personal_path_violations(root: Path) -> list[tuple[str, str]]:
             if marker in content:
                 violations.append((path.relative_to(root).as_posix(), marker))
     return violations
+
+
+def find_long_descriptions(plugins_root: Path) -> list[tuple[str, int]]:
+    """Descriptions over budget, skipping skills the model never sees."""
+    long: list[tuple[str, int]] = []
+    for skill in sorted(plugins_root.glob("*/skills/*/SKILL.md")):
+        frontmatter = skill.read_text(encoding="utf-8").split("\n---", 1)[0]
+        if "\ndisable-model-invocation: true" in frontmatter:
+            continue
+        description = frontmatter.split("\ndescription: ", 1)[1].splitlines()[0]
+        if len(description) > MAX_DESCRIPTION_CHARS:
+            long.append((skill.relative_to(plugins_root).as_posix(), len(description)))
+    return long
 
 
 def find_broken_skill_links(plugins_root: Path) -> list[tuple[str, str]]:
@@ -80,6 +95,20 @@ class RepositoryInvariantTests(unittest.TestCase):
             root = Path(tmp)
             (root / "bad.md").write_text("See /Users/example/file.txt\n", encoding="utf-8")
             self.assertEqual([("bad.md", "/Users/")], find_personal_path_violations(root))
+
+    def test_skill_descriptions_fit_the_always_loaded_budget(self) -> None:
+        long = find_long_descriptions(PLUGINS_ROOT)
+        self.assertEqual([], long, f"Descriptions over {MAX_DESCRIPTION_CHARS} characters: {long}")
+
+    def test_description_budget_detector_catches_violation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, extra in (("shown", ""), ("hidden", "disable-model-invocation: true\n")):
+                skill = root / name / "skills" / name
+                skill.mkdir(parents=True)
+                (skill / "SKILL.md").write_text(
+                    f"---\nname: {name}\ndescription: {'x' * 501}\n{extra}---\n", encoding="utf-8")
+            self.assertEqual([("shown/skills/shown/SKILL.md", 501)], find_long_descriptions(root))
 
     def test_all_plugin_skill_markdown_links_resolve(self) -> None:
         broken = find_broken_skill_links(PLUGINS_ROOT)

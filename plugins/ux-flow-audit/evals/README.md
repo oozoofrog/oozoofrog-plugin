@@ -11,7 +11,7 @@ Purpose: verify that `ux-flow-audit` fires on multi-step existing-flow UX fricti
 
 ## Results
 
-Live `claude plugin eval` routing runs against fresh sessions are `not measured` yet.
+2026-12-29, `ux-flow-audit` 0.1.1, Claude Code 2.1.358, `--ablation none`, 1 run per case: 12 of 12 cases passed (6 fired, 6 did not fire), $1.20 list price, 45 s with `-j 4`. One run per case shows no variance, and the runs did not load competing skills.
 
 ## Run
 

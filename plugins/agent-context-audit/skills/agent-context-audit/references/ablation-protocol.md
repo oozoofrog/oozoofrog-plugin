@@ -9,13 +9,16 @@ Pick **1 to 2 representative real tasks** from the repository's history or activ
 - Define a point-based rubric (for example, 0–10 or 0–20 points) split into:
   - **Automated probe score** (pass/fail checks weighted explicitly), and
   - **Blinded judge rubric** (correctness of edge cases, adherence to repo invariants, absence of regressions or dead code).
+- Run Condition A once first. If it already scores at the top or the bottom of the rubric, pick another task, because this one cannot show a difference.
+- Add a negative-control task when the text could trigger on, or bloat, unrelated work.
 
 ## 2. Pre-Registered Prune Rule
 
 Write down and freeze the decision rule **before** running the first replicate. Examples:
 - **Standard rule:** Drop the larger text set unless its median total score beats the smaller text set by **at least 2 points** AND its automated probe pass rate is not worse.
 - **Tie-breaker:** On equal medians or smaller gains (< 2 points), always keep the smaller text set.
-- Record the exact rule, rubric weights, task prompts, and base commit SHA in the eval plan before execution.
+- **Spread:** Report a gap that falls inside the replicate spread as inconclusive, not as a gain.
+- Record the exact rule, the exclusion rule for contaminated runs, rubric weights, task prompts, and base commit SHA in the eval plan before execution.
 
 ## 3. Clean Condition Commits & Worktree Isolation
 
@@ -56,9 +59,11 @@ Prepare an anonymized grading packet for each replicate:
    - the anonymized implementation diff + built artifacts,
    - the automated probe/test command outputs, and
    - the frozen rubric.
+
+   For pairwise comparisons, judge twice with the order swapped, count a flipped verdict as a tie, and check whether the winners are simply longer.
 5. **Hard rule:** Never self-grade in the same conversation that produced the edits or knows the condition mapping. If no separate judge or isolated runner is available, stop before scoring, report the exact environment blocker, and emit the harness/rubric for offline execution.
 6. After unblinding:
-   - Compute per-condition median, min/max, and automated probe pass rate.
+   - Compute per-condition median, min/max, and automated probe pass rate. Report all assigned runs first, then the slice without disqualified runs.
    - List every doc/rule/skill opened in 0 replicates.
    - Apply the pre-registered prune rule mechanically.
    - Convert every recurring failure mode observed across replicates into a deterministic test, type constraint, or linter rule—never into new prose.

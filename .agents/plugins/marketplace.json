@@ -29,18 +29,6 @@
       "category": "Productivity"
     },
     {
-      "name": "jev-client",
-      "source": {
-        "source": "local",
-        "path": "./plugins/jev-client"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
       "name": "korean-product-writing",
       "source": {
         "source": "local",
@@ -65,30 +53,6 @@
       "category": "Productivity"
     },
     {
-      "name": "winpilot",
-      "source": {
-        "source": "local",
-        "path": "./plugins/winpilot"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
-      "name": "c4fy",
-      "source": {
-        "source": "local",
-        "path": "./plugins/c4fy"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
       "name": "refactor",
       "source": {
         "source": "local",
@@ -101,22 +65,10 @@
       "category": "Productivity"
     },
     {
-      "name": "high-council-implementation",
+      "name": "decisions",
       "source": {
         "source": "local",
-        "path": "./plugins/high-council-implementation"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
-      "name": "openai-decisions",
-      "source": {
-        "source": "local",
-        "path": "./plugins/openai-decisions"
+        "path": "./plugins/decisions"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -129,18 +81,6 @@
       "source": {
         "source": "local",
         "path": "./plugins/handoff"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
-      "name": "model-advisor",
-      "source": {
-        "source": "local",
-        "path": "./plugins/model-advisor"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -225,30 +165,6 @@
       "source": {
         "source": "local",
         "path": "./plugins/korean-tech-writing"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
-      "name": "hillclimb-orchestrator",
-      "source": {
-        "source": "local",
-        "path": "./plugins/hillclimb-orchestrator"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
-      "name": "plugin-doctor",
-      "source": {
-        "source": "local",
-        "path": "./plugins/plugin-doctor"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Decisions"
+  short_description: "Typed judgments with probabilities from OpenAI or Jev"
+  default_prompt: "Use $decisions to classify this evidence, estimate probabilities, and score it against explicit criteria."
