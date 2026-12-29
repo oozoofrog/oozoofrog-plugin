@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
@@ -40,6 +41,17 @@ EMOJI_RE = re.compile(
 )
 
 COMMUNITY_HELP_PLATFORMS = {"reddit", "stackoverflow", "swiftforums", "hn"}
+PREFLIGHT_PLATFORMS = (
+    "x", "hn", "geeknews", "reddit", "stackoverflow", "swiftforums", "producthunt", "threads", "linkedin",
+)
+DRAFT_PLATFORMS = frozenset(PREFLIGHT_PLATFORMS) | {"reply"}
+ACTIVITY_KINDS = ("promo", "help", "comment", "post")
+LEDGER_STATUSES = ("visible", "removed", "dead", "pending")
+# Character limits for plain-text posts (Threads 500, LinkedIn feed post 3000).
+PLAIN_POST_LIMITS = {"threads": 500, "linkedin": 3000}
+HELP_PACING_MINUTES = 10
+X_INLINE_BACKTICK_RE = re.compile(r"`[^`\n]+`")
+X_HEX_COLOR_RE = re.compile(r"(?<!\w)#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
 
 VOTE_SOLICITATION_PATTERNS = (
     r"\bupvote\b",
@@ -200,23 +212,115 @@ def normalize_price(value: str) -> str:
     return re.sub(r"[\s$,원]", "", value.strip())
 
 
+class GuardInputError(Exception):
+    """An input file could not be read or parsed; callers must fail closed."""
+
+
 def load_json(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Open directly instead of Path.exists(): exists() hides PermissionError on some Pythons.
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise GuardInputError(f"File not found: {path}") from exc
+    except OSError as exc:
+        raise GuardInputError(f"Cannot read {path}: {exc.__class__.__name__}: {exc}") from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise GuardInputError(f"Invalid JSON in {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise GuardInputError(f"Expected a JSON object in {path}")
+    return data
 
 
-def load_ledger(path: Path | None) -> list[dict[str, Any]]:
-    if path is None or not path.exists():
+def load_profile(path: Path | None) -> dict[str, Any]:
+    """Load --profile; only an absent default profile may fall back to {}."""
+    if path is not None:
+        return load_json(path)
+    try:
+        return load_json(DEFAULT_PROFILE_PATH)
+    except GuardInputError as exc:
+        if isinstance(exc.__cause__, FileNotFoundError):
+            return {}
+        raise
+
+
+def load_ledger(path: Path | None, *, missing_ok: bool = True) -> list[dict[str, Any]]:
+    if path is None:
         return []
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError as exc:
+        if missing_ok:
+            return []
+        raise GuardInputError(f"Ledger not found: {path}") from exc
+    except OSError as exc:
+        raise GuardInputError(f"Cannot read ledger {path}: {exc.__class__.__name__}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise GuardInputError(f"Ledger {path} is not UTF-8: {exc}") from exc
     entries: list[dict[str, Any]] = []
-    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+    for lineno, line in enumerate(text.splitlines(), start=1):
         stripped = line.strip()
         if not stripped:
             continue
         try:
             entries.append(json.loads(stripped))
         except json.JSONDecodeError as exc:
-            raise ValueError(f"Invalid JSONL at {path}:{lineno}: {exc}") from exc
+            raise GuardInputError(f"Invalid JSONL at {path}:{lineno}: {exc}") from exc
     return entries
+
+
+def record_entry(
+    ledger_path: Path,
+    *,
+    platform: str,
+    kind: str,
+    status: str,
+    date: str | None = None,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate and append one ledger line under an exclusive flock on <ledger>.lock."""
+    errors: list[str] = []
+    if platform not in PREFLIGHT_PLATFORMS:
+        errors.append(f"record: unknown platform {platform!r}")
+    if kind not in ACTIVITY_KINDS:
+        errors.append(f"record: unknown kind {kind!r}")
+    if status not in LEDGER_STATUSES:
+        errors.append(f"record: unknown status {status!r}")
+    if date is None:
+        date = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    try:
+        parse_iso(date)
+    except ValueError:
+        errors.append(f"record: date is not ISO-8601: {date!r}")
+    if errors:
+        return {"ok": False, "errors": errors, "warnings": []}
+
+    try:
+        import fcntl
+    except ImportError:
+        return {"ok": False, "errors": ["record: fcntl.flock is unavailable on this platform"], "warnings": []}
+
+    entry: dict[str, Any] = {"date": date, "platform": platform, "kind": kind, "status": status}
+    entry.update({k: v for k, v in (extra or {}).items() if v is not None})
+    line = json.dumps(entry, ensure_ascii=False, separators=(",", ":")) + "\n"
+    lock_path = ledger_path.with_name(ledger_path.name + ".lock")
+    try:
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(lock_path, "a", encoding="utf-8") as lock_file:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            try:
+                with open(ledger_path, "a", encoding="utf-8") as ledger_file:
+                    ledger_file.write(line)
+                    ledger_file.flush()
+                    os.fsync(ledger_file.fileno())
+            finally:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+    except OSError as exc:
+        return {
+            "ok": False,
+            "errors": [f"record: cannot write ledger {ledger_path}: {exc.__class__.__name__}: {exc}"],
+            "warnings": [],
+        }
+    return {"ok": True, "recorded": entry, "errors": [], "warnings": []}
 
 
 def check_preflight(
@@ -285,6 +389,42 @@ def check_preflight(
                 errors.append(
                     f"X spacing gate: {elapsed_h:.2f}h since last post < {spacing_hours:.1f}h minimum"
                 )
+        other_x = [
+            parse_iso(e["date"])
+            for e in ledger
+            if e.get("platform") == "x" and e.get("kind") not in {"promo", "post"} and e.get("date")
+        ]
+        if other_x and (now - max(other_x)).total_seconds() / 3600.0 < spacing_hours:
+            warnings.append(f"Other X activity (comment/help) within the last {spacing_hours:.1f}h")
+
+    if kind == "help":
+        # Circuit-breaker: a [removed] entry stops autonomous help posting until marked resolved.
+        community_key = community.lower() if community else None
+        removed = [
+            e
+            for e in ledger
+            if e.get("platform") == platform
+            and e.get("status") == "removed"
+            and e.get("resolved") is not True
+            and (community_key is None or (e.get("community") or "").lower() == community_key)
+        ]
+        if removed:
+            where = community or platform
+            errors.append(
+                f"[removed] circuit-breaker: {len(removed)} removed entr{'y' if len(removed) == 1 else 'ies'} in {where}; "
+                "autonomous help posting is blocked until resolved (set \"resolved\": true after review)"
+            )
+        recent = [
+            (now - parse_iso(e["date"])).total_seconds() / 60.0
+            for e in ledger
+            if e.get("platform") == platform and e.get("date")
+        ]
+        recent = [m for m in recent if m < HELP_PACING_MINUTES]
+        if recent:
+            metrics["minutes_since_last_activity"] = round(max(min(recent), 0.0), 2)
+            errors.append(
+                f"Rapid-fire pacing gate: <{HELP_PACING_MINUTES}m since last activity on {platform}"
+            )
 
     if platform == "hn" and kind == "promo":
         min_karma = int(profile.get("thresholds", {}).get("hn_min_karma", 10))
@@ -444,6 +584,9 @@ def check_draft(
         if part
     )
 
+    if platform not in DRAFT_PLATFORMS:
+        errors.append(f"Unknown draft platform {platform!r}; expected one of {sorted(DRAFT_PLATFORMS)}")
+
     # 1. Explicit owner approval gate
     if require_approval:
         approved = draft.get("owner_approved") is True
@@ -505,6 +648,13 @@ def check_draft(
                 errors.append(f"X post {idx} has {len(tags)} hashtags (max 2)")
             if idx == 1 and URL_RE.search(item) and not draft.get("allow_link_in_post_1"):
                 warnings.append("X post 1 contains a URL; move links to a reply to avoid bare-link reach penalty")
+            if X_INLINE_BACKTICK_RE.search(item):
+                warnings.append(f"X post {idx} uses inline `backticks`; X does not render code formatting")
+            hex_colors = X_HEX_COLOR_RE.findall(item)
+            if hex_colors:
+                warnings.append(
+                    f"X post {idx} contains hex color literal(s) {hex_colors}; X parses #RRGGBB as a broken hashtag"
+                )
         if len(items) > 1:
             expected_total = len(items)
             numbered = [THREAD_PREFIX_RE.match(p) for p in items]
@@ -543,6 +693,15 @@ def check_draft(
     elif platform == "reddit" and kind == "promo":
         if not any(re.search(p, full_text, re.IGNORECASE) for p in REDDIT_DISCLOSURE_PATTERNS):
             errors.append("Reddit promo post must plainly disclose that the author built the product")
+
+    elif platform in PLAIN_POST_LIMITS:
+        limit = PLAIN_POST_LIMITS[platform]
+        items = [str(p) for p in posts] if posts else ([body] if body else [])
+        if not items:
+            errors.append(f"{platform} draft requires body or posts[]")
+        for idx, item in enumerate(items, start=1):
+            if len(item) > limit:
+                errors.append(f"{platform} post {idx} exceeds {limit} chars ({len(item)})")
 
     elif platform == "reply":
         if EMOJI_RE.search(full_text):
@@ -607,6 +766,8 @@ def check_postpublish(payload: dict[str, Any]) -> dict[str, Any]:
     actions: list[str] = []
 
     platform = str(payload.get("platform", "")).lower()
+    if platform not in DRAFT_PLATFORMS:
+        errors.append(f"Unknown postcheck platform {platform!r}; expected one of {sorted(DRAFT_PLATFORMS)}")
     html = str(payload.get("html_snippet", "") or "")
     html_bytes = payload.get("html_bytes")
 
@@ -640,7 +801,9 @@ def check_postpublish(payload: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Guardrail linter for developer SNS launches.")
-    parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE_PATH, help="Path to local profile JSON")
+    parser.add_argument(
+        "--profile", type=Path, default=None, help=f"Path to local profile JSON (default {DEFAULT_PROFILE_PATH})"
+    )
     parser.add_argument("--ledger", type=Path, default=None, help="Path to local JSONL campaign ledger")
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -649,9 +812,9 @@ def main(argv: list[str] | None = None) -> int:
     p_pre.add_argument(
         "--platform",
         required=True,
-        choices=("x", "hn", "geeknews", "reddit", "stackoverflow", "swiftforums", "producthunt"),
+        choices=PREFLIGHT_PLATFORMS,
     )
-    p_pre.add_argument("--kind", default="promo", choices=("promo", "help"))
+    p_pre.add_argument("--kind", default="promo", choices=("promo", "help", "comment"))
     p_pre.add_argument("--community", default=None)
     p_pre.add_argument("--signed-in-handle", default=None)
     p_pre.add_argument("--now", default=None, help="ISO-8601 timestamp override for deterministic tests")
@@ -668,14 +831,43 @@ def main(argv: list[str] | None = None) -> int:
     p_post = sub.add_parser("postcheck", help="Validate post-publish visibility, CAPTCHA stop, and 48h telemetry")
     p_post.add_argument("payload", type=Path, help="Path to post-publish/telemetry JSON file")
 
-    args = parser.parse_args(argv)
+    p_rec = sub.add_parser("record", help="Append one entry to the JSONL ledger under an exclusive flock")
+    p_rec.add_argument("--platform", required=True, choices=PREFLIGHT_PLATFORMS)
+    p_rec.add_argument("--kind", required=True, choices=ACTIVITY_KINDS)
+    p_rec.add_argument("--status", required=True, choices=LEDGER_STATUSES)
+    p_rec.add_argument("--date", default=None, help="ISO-8601 timestamp (default: now, UTC)")
+    for optional in ("community", "url", "bot", "persona", "style", "type", "note"):
+        p_rec.add_argument(f"--{optional}", default=None)
 
-    profile: dict[str, Any] = load_json(args.profile) if args.profile and args.profile.exists() else {}
+    args = parser.parse_args(argv)
+    try:
+        result = _run(args)
+    except (GuardInputError, ValueError, KeyError, TypeError) as exc:
+        # Any unreadable or malformed input fails closed with a JSON error, never a silent pass.
+        result = {"ok": False, "errors": [f"{exc.__class__.__name__}: {exc}"], "warnings": []}
+    _emit(args, result)
+    return 0 if result["ok"] else 1
+
+
+def _run(args: argparse.Namespace) -> dict[str, Any]:
+    profile = load_profile(args.profile)
     ledger_path = args.ledger or (Path(profile["ledger_path"]).expanduser() if profile.get("ledger_path") else None)
 
+    if args.command == "record":
+        if ledger_path is None:
+            return {"ok": False, "errors": ["record requires --ledger or profile ledger_path"], "warnings": []}
+        extra = {k: getattr(args, k) for k in ("community", "url", "bot", "persona", "style", "type", "note")}
+        return record_entry(
+            ledger_path, platform=args.platform, kind=args.kind, status=args.status, date=args.date, extra=extra
+        )
+
     if args.command == "preflight":
-        now = parse_iso(args.now) if args.now else datetime.now(timezone.utc)
-        ledger = load_ledger(ledger_path)
+        try:
+            now = parse_iso(args.now) if args.now else datetime.now(timezone.utc)
+        except ValueError as exc:
+            raise GuardInputError(f"--now is not ISO-8601: {args.now!r}") from exc
+        # An explicit --ledger must exist; an uncreated profile ledger_path means no history yet.
+        ledger = load_ledger(ledger_path, missing_ok=args.ledger is None)
         is_oss = None if args.open_source is None else (args.open_source == "true")
         result = check_preflight(
             platform=args.platform,
@@ -695,7 +887,10 @@ def main(argv: list[str] | None = None) -> int:
         result = check_draft(load_json(args.draft), profile, require_approval=args.require_approval)
     else:
         result = check_postpublish(load_json(args.payload))
+    return result
 
+
+def _emit(args: argparse.Namespace, result: dict[str, Any]) -> None:
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -707,8 +902,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- WARN: {warn}")
         for act in result.get("actions", []):
             print(f"- ACTION: {act}")
-
-    return 0 if result["ok"] else 1
+        if "recorded" in result:
+            print(f"- RECORDED: {json.dumps(result['recorded'], ensure_ascii=False)}")
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ class UxFlowAuditDistributionTests(unittest.TestCase):
         description = skill_text.split("description: ", 1)[1].splitlines()[0]
 
         self.assertEqual("ux-flow-audit", codex["name"])
-        self.assertEqual("0.1.0", codex["version"])
+        self.assertEqual("0.1.1", codex["version"])
         self.assertEqual(description, codex["description"])
         self.assertEqual(description, codex["interface"]["longDescription"])
         self.assertEqual(description, claude["description"])

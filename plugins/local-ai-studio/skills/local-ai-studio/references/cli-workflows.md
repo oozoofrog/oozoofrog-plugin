@@ -4,11 +4,11 @@ Read only the task-relevant section. These examples reflect the reference LocalA
 
 ## Discovery and authority
 
-Start with the user's CLI/root, otherwise `command -v ai`, then the resolved executable's `--help`, `status`, and `models`. Keep that same executable and root for the run. If PATH has no matching CLI, inspect the selected root's `bin/ai`. On the reference Mac only, `/Volumes/eyedisk/AI/bin/ai` is another candidate. If LocalAIHub or the needed model group is absent, follow [setup guidance](setup.md) before this workflow.
+Start with the user's CLI/root, otherwise `command -v ai`, then the resolved executable's `--help`, `status`, and `models`. Keep that same executable and root for the run. If PATH has no matching CLI, inspect the selected root's `bin/ai`. On the reference Mac only, `~/AI/bin/ai` is another candidate. If LocalAIHub or the needed model group is absent, follow [setup guidance](setup.md) before this workflow.
 
 Current root resolution is `AIHUB_ROOT` → app-selected `rootPath` in `~/Library/Application Support/Local AI Studio/config.json` → implementation fallbacks. Read only the needed configuration; do not modify it. Confirm the effective root in `ai status`, especially with a global CLI. For an explicitly selected root, a per-command `AIHUB_ROOT="$ROOT" "$AI" status` (and the same environment for generation) avoids changing other sessions. Do not assume a `--root` flag exists.
 
-Authority on this Mac: `/Volumes/eyedisk/AI/LocalAIHub/README.md`, `Sources/AIHubCLI/main.swift`, `Sources/AIHubCore/AIPaths.swift`, and `Sources/AIHubCore/ModelLaunchers.swift` in that checkout. Matching installed launchers help resolve runtime-specific outputs. The older `/Volumes/eyedisk/AI/README.md` may be stale. Those paths identify sources to discover, not prerequisites on every machine. Do not scan weights or copy runtimes into the skill.
+Authority on this Mac: `~/AI/LocalAIHub/README.md`, `Sources/AIHubCLI/main.swift`, `Sources/AIHubCore/AIPaths.swift`, and `Sources/AIHubCore/ModelLaunchers.swift` in that checkout. Matching installed launchers help resolve runtime-specific outputs. The older `~/AI/README.md` may be stale. Those paths identify sources to discover, not prerequisites on every machine. Do not scan weights or copy runtimes into the skill.
 
 ## Task routing and output contracts
 

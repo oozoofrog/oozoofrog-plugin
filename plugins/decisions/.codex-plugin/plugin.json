@@ -1,0 +1,24 @@
+{
+  "name": "decisions",
+  "version": "0.4.0",
+  "description": "Ask a decision API for classifications, yes/no probabilities, or rubric scores over text, JSON, or images with the openai-decisions command (OpenAI Decisions) or the jev-client command (TypeSafe Jev, System One), and save their API keys in the macOS Keychain. Use for explicit OpenAI Decisions, Jev or TypeSafe requests, or bounded semantic judgments that benefit from measured probabilities; not for general chat or free-form extraction.",
+  "author": {
+    "name": "oozoofrog",
+    "url": "https://github.com/oozoofrog"
+  },
+  "skills": "./skills/",
+  "repository": "https://github.com/oozoofrog/oozoofrog-plugin",
+  "interface": {
+    "displayName": "Decisions",
+    "shortDescription": "Typed judgments with probabilities from OpenAI or Jev",
+    "longDescription": "Ask a decision API for classifications, yes/no probabilities, or rubric scores over text, JSON, or images with the openai-decisions command (OpenAI Decisions) or the jev-client command (TypeSafe Jev, System One), and save their API keys in the macOS Keychain. Use for explicit OpenAI Decisions, Jev or TypeSafe requests, or bounded semantic judgments that benefit from measured probabilities; not for general chat or free-form extraction.",
+    "developerName": "oozoofrog",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Use $decisions to classify this evidence, estimate probabilities, and score it against explicit criteria."
+    ]
+  }
+}

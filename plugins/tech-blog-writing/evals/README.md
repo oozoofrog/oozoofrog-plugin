@@ -17,6 +17,8 @@ Each run loads only this plugin. The negative cases test the description's own e
 
 ## Results
 
+2026-12-29, `tech-blog-writing` 0.1.2, Claude Code 2.1.358, `--ablation none`, 1 run per case: 12 of 12 cases passed (6 fired, 6 did not fire), $1.16 list price, 40 s with `-j 4`. One run per case shows no variance, and the runs did not load competing skills.
+
 2026-12-03, `tech-blog-writing` 0.1.0, Claude Code 2.1.333, `--ablation none`, 1 run per case: 12 of 12 cases passed (6 fired, 6 did not fire), $1.03 list price, 41 s with `-j 4`. One run per case shows no variance, and the runs did not load competing skills.
 
 ## Run

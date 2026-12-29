@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "plugins/openai-decisions/skills/openai-decisions/scripts/openai-decisions"
+SCRIPT = REPO_ROOT / "plugins/decisions/skills/decisions/scripts/openai-decisions"
 FAKE_KEY = "sk-test-not-a-real-key-123"
 
 FAKE_OPENAI = textwrap.dedent(

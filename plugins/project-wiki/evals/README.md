@@ -18,6 +18,8 @@ Each run loads only this plugin. The negative cases test the skill's own "Not fo
 
 ## Results
 
+2026-12-29, `project-wiki` 0.1.1, Claude Code 2.1.358, `--ablation none`, 1 run per case: 10 of 10 cases passed, $1.73 list price, 50 s with `-j 5`.
+
 2026-11-26, `project-wiki` 0.1.0, `--ablation none`, 3 runs per case: 30 of 30 runs passed, $4.37 list price, 127 s with `-j 4`.
 
 ## Run

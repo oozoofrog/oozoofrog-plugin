@@ -41,7 +41,7 @@ Cards whose references will come from replays belong in round 2. Mark them `pend
 
 ## Practice questions
 
-One AskUserQuestion question per card. Header: the card id. Question: the card's `question`. Options in this order: Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.2, each with a one-line description of what that model is for. Do not mark a recommended option. Do not reveal anything until all cards of the round are answered and the picks are saved.
+One AskUserQuestion question per card. Header: the card id. Question: the card's `question`. Options in this order: Haiku, Sonnet, Opus, Fable (add the version the cards cover when it matters), each with a one-line description of what that model is for. Do not mark a recommended option. Do not reveal anything until all cards of the round are answered and the picks are saved.
 
 ## Reveal
 

@@ -25,7 +25,7 @@ A replay runs a past request again on other models, so a card's reference can re
 
 ## Candidates
 
-Default set: Sonnet 5.5 high, Opus 5.5 medium, Fable 5.2 medium, one subagent each, each in its own clone. Add Haiku 5.5 only for volume-type cases. Estimate tokens before G1 from the original runs' `max_context_tokens` and output size, per candidate and in total, and say that it is an estimate.
+Default set: the current Sonnet at high, Opus at medium and Fable at medium, one subagent each, each in its own clone. Add Haiku only for volume-type cases. Estimate tokens before G1 from the original runs' `max_context_tokens` and output size, per candidate and in total, and say that it is an estimate.
 
 ## G1 contents
 

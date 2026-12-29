@@ -1,6 +1,6 @@
 ---
 name: model-fit-review
-description: Review your own past Claude Code sessions to learn when Fable 5.2, Opus 5.5, Sonnet 5.5 or Haiku 5.5 (and which effort) fits a task. Builds case cards from your real episodes, runs predict-then-reveal practice rounds, and optionally runs a few blind counterfactual replays judged by another vendor. A learning loop, not a cost audit; creative or deep-analysis work is never downgraded only to save tokens. "모델 적합성 검토", "어떤 모델이 맞았는지 세션 검토", "모델 선택 감각 연습", "지난 세션으로 모델 고르기 연습", "내 작업에 어떤 모델이 맞았는지 돌아보기"에 사용한다. 지금 할 작업 하나의 모델 추천은 model-advisor를 쓴다.
+description: Review your own past Claude Code sessions to learn which Claude model (Haiku, Sonnet, Opus or Fable) and effort fit which task: case cards from real episodes, predict-then-reveal practice rounds, and optional blind replays judged by another vendor. A learning loop, not a cost audit. "모델 적합성 검토", "어떤 모델이 맞았는지 세션 검토", "모델 선택 감각 연습", "지난 세션으로 모델 고르기 연습"에 사용한다. 지금 할 작업 하나의 모델을 고르는 요청에는 쓰지 않는다.
 ---
 
 # Model-fit review
