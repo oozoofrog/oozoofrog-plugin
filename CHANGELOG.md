@@ -1,5 +1,14 @@
 # Changelog
 
+## fstack 3.0.0 & project-wiki 0.1.2
+
+- **Breaking:** remove `build-webhook-ui` and the Benny automations from `fstack` 3.0.0. Benny runs only in Cursor. The only provider guide of the webhook builder is for Cursor, and it told the reader to bind `0.0.0.0` without the authorization that the skill requires. They remain available in upstream pstack. The other direct commands keep their names.
+- Hide the 58 specialist skills of `fstack` from the Codex skill list. Codex ignores `disable-model-invocation` and shortens every description when the list grows too long, so each hidden skill now has an `agents/openai.yaml` with `allow_implicit_invocation: false`. In a Codex 0.180.0 session with 174 listed skills, the policy on the 59 skills of 2.3.0 cut the `fstack` entries from 61 to 2 and lengthened the shortened descriptions of all Plugins from about 35 to about 100 characters. Direct calls by name still work.
+- Fix instructions that `fstack` could not follow: macOS profilers and core count in `verify-benchmark`, a language rule in `write-technical-docs` that sends Korean documents to `korean-tech-writing`, the missing reasoning-level rule that 12 steps cite, one decision-log format, the exact role name in the Refactoring playbook, and the main rule in the bodies of four principles. Session pickup and Pause safely use the `handoff` document, and a standalone refactor goes to `refactor` when installed.
+- Remove two `find-workflows` references that no instruction opened.
+- Add tests for skills hidden in one host only, pre-2.0 command names in instructions, and unlinked reference files.
+- Update `project-wiki` to 0.1.2: name the `capture-lessons` command of `fstack` instead of its old name.
+
 ## decisions 0.4.0, agent-context-audit 0.2.0, fstack 2.3.0 & retired Plugins
 
 - Update `fstack` to 2.3.0 from pstack 0.15.51. The [Eval playbook](plugins/fstack/skills/run-engineering-workflow/playbooks/eval.md) now scales with the change and adds preregistration, a paired control, a negative-control task, ablation of multi-part edits, a pilot run, repeat trials, deterministic checks before the judge, swapped-order pairwise judging, contamination checks and totals over all assigned runs. The recipes include `/clarify-terminology`. The Lean 4 proof charts of upstream `/statechart` are not included, because they add about 14,000 lines and require Lean 4.34.1. Upstream `/no-prose` is not duplicated: the index points to `agent-context-audit`.

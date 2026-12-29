@@ -1,6 +1,6 @@
 {
   "name": "project-wiki",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Keep a local Obsidian wiki per project in `_context/wiki`: record each finished request as an episode with owner-side and agent-side retrospectives, turn repeated corrections into lessons, seed it from past transcripts, handoff notes, memory and git, run retros, and lint it. Use for \"프로젝트 위키\", \"위키 만들어줘\", \"위키에 남겨줘\", \"이거 교훈으로 남겨줘\", \"교훈 정리\", \"위키 회고\", \"위키 검사\", \"지시를 어떻게 했어야 했나\", or lessons learned from agent work. Not for session handoff (use handoff), API docs, or unrelated vaults.",
   "author": {
     "name": "oozoofrog",

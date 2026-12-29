@@ -84,6 +84,8 @@ Continue reversible work within the request. Apply project and host authorizatio
 
 Use the [host profile](../fstack/references/host.md) and the [configure-models role reader](../configure-models/SKILL.md) for every delegation. Work in the current thread when delegation is unavailable and independence is optional. Report any missing required independent verdict. Read the actual diff or output before accepting a result.
 
+**Match the reasoning level to the job.** A level the user or a saved role names wins. With no saved profile, inherit the parent's level. Otherwise start from the saved budget in the [configure-models](../configure-models/SKILL.md) mapping. Go lower for mechanical work such as searches, renames and log parsing, and keep the higher level for design, root causes and verdicts. Use only the levels that the host's worker tool offers.
+
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
 ## Writing the reply

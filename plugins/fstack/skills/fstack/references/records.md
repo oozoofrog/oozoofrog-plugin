@@ -5,7 +5,7 @@
 | Content | Place |
 |---|---|
 | Conclusions (what is true now) | Spec, domain, ADR or plan |
-| Process (what happened and why) | The project journal, or the drive trail |
+| Process (what happened and why) | The project journal, or the [record-decisions](../../record-decisions/SKILL.md) log |
 | Remaining work | The plan, or the report's remaining work |
 | Session transfer | handoff (if not installed: a resume note in the report) |
 | Durable decision without a project specification | An existing project decision-memory file, in its own format. If none exists, propose an ADR or document entry under Remaining. Do not create a new memory store. |
@@ -45,14 +45,7 @@ Write a journal entry only when the project keeps a journal. Follow its existing
 A project keeps a journal when `_context/wiki/.wiki/config.json` exists (a project-wiki vault). Then:
 - Write the entry as one episode note in the vault's episodes folder (`folders.episodes` in that config). If the project-wiki skill is available, follow its capture guide. Otherwise copy the vault's episode template from `folders.templates`.
 - Put the fields above into the episode sections. Keep the template's frontmatter keys. Set `outcome` to `success`, `partial`, `failure` or `in-progress`, as the comment in the template lists. Add both retrospectives: `회고: 지시` (how the request could have been phrased to finish with less rework) and `회고: 대응` (what the agent should have done differently, and what worked).
-- For each lesson note that this work applied, add one row to its 적용 기록 table and update `applied`, `worked` and `last_seen`. Do not change a lesson's `status`. Reflect proposes status changes and the user decides.
-
-## Drive trail
-
-Write one row per iteration:
-
-| # | What changed | Why | Evidence | Result (predicate moved / kept / reverted) |
-|---|---|---|---|---|
+- For each lesson note that this work applied, add one row to its 적용 기록 table and update `applied`, `worked` and `last_seen`. Do not change a lesson's `status`. `capture-lessons` proposes status changes and the user decides.
 
 ## Rules
 

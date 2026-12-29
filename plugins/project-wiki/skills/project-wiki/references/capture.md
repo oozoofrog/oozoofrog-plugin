@@ -59,7 +59,7 @@ When the project has a vault, it is the project journal for fstack's `references
 | Rules not met, remaining work | 아쉬운 점 |
 | Observations: learned, AI mistakes, user corrections | 회고: 대응 and 회고: 지시 |
 
-fstack's wrap-up writes the episode before any commit. fstack's reflect reads the lessons as signals, applies the two-occurrence rule to `worked`, and lists the status changes as Accept / Reject / Defer.
+fstack's wrap-up writes the episode before any commit. fstack's `capture-lessons` reads the lessons as signals, applies the two-occurrence rule to `worked`, and lists the status changes as Accept / Reject / Defer.
 
 ## Check
 

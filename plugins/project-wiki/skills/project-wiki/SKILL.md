@@ -62,7 +62,7 @@ Read `references/capture.md` before the first capture in a session. In short:
 4. Link lessons: for each lesson that was applied, add a 적용 기록 row with `효과` = `있음` / `없음` / `모름`, or `미적용` when an existing lesson was not followed and that caused rework and run `wiki_lint.py --fix-counts`. For a new lesson, check the lessons folder for an existing one first.
 5. Run `wiki_lint.py <vault>` and fix the errors you caused.
 
-When fstack runs in a project with a vault, fstack's wrap-up writes this episode as its journal entry and fstack's reflect proposes the status changes. Follow `references/capture.md` for the field mapping.
+When fstack runs in a project with a vault, fstack's wrap-up writes this episode as its journal entry and fstack's `capture-lessons` proposes the status changes. Follow `references/capture.md` for the field mapping.
 
 ## Seed (earlier records)
 

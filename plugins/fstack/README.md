@@ -1,10 +1,10 @@
 # fstack
 
-See the [2.0 command migration table](commands.ko.md) for all 59 renamed commands. The package entry point is still fstack.
+See the [2.0 command migration table](commands.ko.md) for the 58 renamed commands. The package entry point is still fstack.
 
 Install fstack as your development workflow plugin. Ask for the outcome in Korean or English. For example, “이 변경이 기존 저장 파일을 읽을 때 문제를 일으킬지 확인해줘” requests an impact review. “이 요청을 개발자가 바로 쓸 수 있게 다듬어줘” returns a prompt. If the host selects another workflow, prefix the request with the fstack invocation below.
 
-fstack adapts pstack 0.15.48 with the text updates through 0.15.51 (Lauren Tan, MIT). It leaves out the Lean 4 proof charts of 0.15.49 and later, and `/no-prose`, which the separate `agent-context-audit` Plugin covers. One installation supplies its 59 skills and principles, 22 playbooks and two worker briefs. The [entry point](skills/fstack/SKILL.md) selects the method. For example, when comparing two CSV readers, the inherited prototype playbook runs both on the same input. The host profile identifies where to run the comparison, and a project with numbered acceptance criteria can use the trace checker to locate the test for the selected behavior. Run that test to verify the behavior. The package also supports existing project journals. See the [host profiles](skills/fstack/references/host.md) and [license](LICENSE).
+fstack adapts pstack 0.15.48 with the text updates through 0.15.51 (Lauren Tan, MIT). It leaves out the Lean 4 proof charts of 0.15.49 and later, `/no-prose`, which the separate `agent-context-audit` Plugin covers, and two parts built around Cursor: the webhook page builder, whose only provider guide is for Cursor, and the Benny automations. One installation supplies 58 of its skills and principles, 22 playbooks and two worker briefs. The [entry point](skills/fstack/SKILL.md) selects the method. For example, when comparing two CSV readers, the inherited prototype playbook runs both on the same input. The host profile identifies where to run the comparison, and a project with numbered acceptance criteria can use the trace checker to locate the test for the selected behavior. Run that test to verify the behavior. The package also supports existing project journals. See the [host profiles](skills/fstack/references/host.md) and [license](LICENSE).
 
 | Installation | Start | Resources |
 | --- | --- | --- |
@@ -19,11 +19,13 @@ fstack adapts pstack 0.15.48 with the text updates through 0.15.51 (Lauren Tan, 
 
 **Removal and rollback.** Remove fstack through the host that installed it, or remove only its owned directory links. Keep dedicated user settings and project files. To roll back, reinstall the previous package revision from your retained checkout. The prior Cursor and Claude rules still contain their previous choices.
 
-**Benny.** [Benny](automations/benny/README.md) contains dormant setup files for Cursor Automations. Installing fstack does not register routines or provision credentials. Other hosts can use independent skills without this service.
-
 ## Architecture decision
 
 The original skills used Cursor terms in executable steps and added a translation table to a separate Claude distribution. fstack retains one physical tree for all hosts so linked skills, role briefs and scripts have the same version. The three manifest formats point to that tree. The host profile owns tool selection and scope; the model reader and worktree inventory enforce rules that must hold outside the conversation. This avoids generated copies and requires every supported host to resolve package-relative resources from the installed source.
+
+### Showing two skills to the model
+
+Only fstack and configure-models are offered to the model. Claude Code and Antigravity hide the other skills through `disable-model-invocation`. Codex ignores that field and shortens every description when the skill list grows too long, so each hidden skill also has an `agents/openai.yaml` with `allow_implicit_invocation: false`. Direct calls by name still work.
 
 ### Selecting methods from one entry point
 

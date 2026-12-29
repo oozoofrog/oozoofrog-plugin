@@ -23,7 +23,6 @@
 | 진행 상황 영상 요약 | [`summarize-progress-on-video`](skills/summarize-progress-on-video/SKILL.md) | `ketchup-video` |
 | 모델 검증 스킬 갱신 | [`update-model-checker-skill`](skills/update-model-checker-skill/SKILL.md) | `maintain-formal-verification-skill` |
 | 앱 동작 검증 스킬 갱신 | [`update-app-check-skill`](skills/update-app-check-skill/SKILL.md) | `maintain-verification-skill` |
-| 웹훅 연동 화면 만들기 | [`build-webhook-ui`](skills/build-webhook-ui/SKILL.md) | `make-bot-ui` |
 | 코드 주석 검토 | [`review-code-comments`](skills/review-code-comments/SKILL.md) | `no-comments` |
 | 작업별 사용법 찾기 | [`find-workflows`](skills/find-workflows/SKILL.md) | `poteto-help` |
 | 개발 절차 실행 | [`run-engineering-workflow`](skills/run-engineering-workflow/SKILL.md) | `poteto-mode` |
@@ -41,6 +40,8 @@
 | 타입스크립트 작성 | [`write-typescript`](skills/write-typescript/SKILL.md) | `typescript-best-practices` |
 | 문장 다듬기 | [`edit-prose`](skills/edit-prose/SKILL.md) | `unslop` |
 | 설계 이유 설명 | [`explain-design-decisions`](skills/explain-design-decisions/SKILL.md) | `why` |
+
+`build-webhook-ui`(1.x 이름 `make-bot-ui`)는 설정 안내가 Cursor용뿐이어서 3.0에서 제거했습니다.
 
 ## 개발 원칙
 
