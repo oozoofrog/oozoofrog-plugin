@@ -4,7 +4,7 @@ See the [2.0 command migration table](commands.ko.md) for the 58 renamed command
 
 Install fstack as your development workflow plugin. Ask for the outcome in Korean or English. For example, “이 변경이 기존 저장 파일을 읽을 때 문제를 일으킬지 확인해줘” requests an impact review. “이 요청을 개발자가 바로 쓸 수 있게 다듬어줘” returns a prompt. If the host selects another workflow, prefix the request with the fstack invocation below.
 
-fstack adapts pstack 0.15.48 with the text updates through 0.15.51 (Lauren Tan, MIT). It leaves out the Lean 4 proof charts of 0.15.49 and later, `/no-prose`, which the separate `agent-context-audit` Plugin covers, and two parts built around Cursor: the webhook page builder, whose only provider guide is for Cursor, and the Benny automations. One installation supplies 58 of its skills and principles, 22 playbooks and two worker briefs. The [entry point](skills/fstack/SKILL.md) selects the method. For example, when comparing two CSV readers, the inherited prototype playbook runs both on the same input. The host profile identifies where to run the comparison, and a project with numbered acceptance criteria can use the trace checker to locate the test for the selected behavior. Run that test to verify the behavior. The package also supports existing project journals. See the [host profiles](skills/fstack/references/host.md) and [license](LICENSE).
+fstack adapts pstack 0.15.48 with the text updates through 0.15.51 (Lauren Tan, MIT). One installation supplies 58 of its skills and principles, 22 playbooks and two worker briefs. The [entry point](skills/fstack/SKILL.md) selects the method. For example, when comparing two CSV readers, the inherited prototype playbook runs both on the same input. The host profile identifies where to run the comparison, and a project with numbered acceptance criteria can use the trace checker to locate the test for the selected behavior. Run that test to verify the behavior. The package also supports existing project journals. See the [host profiles](skills/fstack/references/host.md) and [license](LICENSE).
 
 | Installation | Start | Resources |
 | --- | --- | --- |
@@ -30,3 +30,7 @@ Only fstack and configure-models are offered to the model. Claude Code and Antig
 ### Selecting methods from one entry point
 
 Users can describe several outcomes in one request. The entry point handles common distinctions, including assessing an existing result versus running a new comparison. It consults the existing [specialist index](skills/fstack/references/workflows.md) for less common requests and resolves instructions from package-relative paths. This preserves direct invocations and lets the index track specialist additions. A separate end-user menu would put that selection cost back on the user. Automatic discovery depends on the host, so the qualified entry point remains available.
+
+### Parts of pstack kept upstream
+
+fstack leaves out four parts of pstack. The Lean 4 proof charts of 0.15.49 and later need Lean 4.34.1; the bundled state-transition check uses TLA+. The separate `agent-context-audit` Plugin covers `/no-prose`. The webhook page builder and the Benny automations are set up in Cursor.
