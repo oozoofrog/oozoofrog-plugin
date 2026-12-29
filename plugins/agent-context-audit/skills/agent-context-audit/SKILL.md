@@ -18,12 +18,13 @@ Run the prose audit first when both apply: text that gets deleted needs no compr
 
 ## Prose audit
 
-1. **Inventory and classify.** Run `python3 -B <SKILL_DIR>/scripts/inventory.py <REPO_ROOT> --format markdown` (use `--exclude` to separate shipped skill deliverables in plugin catalogs). Classify each claim: **restates code or types** (delete), **mechanically enforceable** (replace with a lint, type or test first), or **irreducible judgment call** (keep as a candidate).
+1. **Inventory and classify.** Run `python3 -B <SKILL_DIR>/scripts/inventory.py <REPO_ROOT> --format markdown` (use `--exclude` to separate shipped skill deliverables in plugin catalogs). Record the total bytes. Classify each claim, not each file: **restates code or types** (delete), **mechanically enforceable** (replace with a lint, type or test first), or **irreducible judgment call** (keep as a candidate).
    - **Gate 1:** confirm the inventory and replacement plan before deleting anything.
-2. **Enforce, then prune.** Add each automated check and prove that it catches a violation before deleting the rule it replaces. Shrink root instructions to the remaining judgment calls.
+2. **Enforce, then prune.** Add each automated check and prove that it catches a violation before deleting the rule it replaces. Keep an operational, security or policy guardrail until its check exists and passes; a planned check is not enough. Shrink root instructions to the remaining judgment calls, and keep task-specific ones in on-demand skills or path-scoped rules.
+   - **Stop here** when no text survives, or when a short file holds only guardrails that no check can express. Report briefly, without an ablation plan.
    - **Gate 2:** before the ablation, confirm 1–2 real tasks, an objective rubric with automated probes, the pre-registered prune rule, the replicate budget (3 conditions × 3 replicates), and the runner and judge setup.
 3. **Blinded ablation.** Use `<SKILL_DIR>/scripts/ablation_kit.py` (`prepare-squashed`, `audit-transcript`, `pack-blind`, `scorecard`) to run 3 isolated replicates per condition (A full, B domain-only, C minimal) on squashed commits, audit transcripts for leaks and unopened files, and grade anonymized diffs with a **separate judge model** (prefer another vendor). Never self-grade in the same session. If isolation or a separate judge is unavailable, report the blocker and deliver the runnable harness.
-4. **Scorecard and prune.** Report medians per condition, probe pass rates, documents that were never opened, and where text helped or hurt. Delete what fails the pre-registered rule. Turn a recurring failure into a test, type or lint, not new prose.
+4. **Scorecard and prune.** Report medians and spread per condition, probe pass rates, bytes before and after, documents that were never opened, and where text helped or hurt. Delete what fails the pre-registered rule. Turn a recurring failure into a test, type or lint, not new prose.
 
 ## Token audit
 

@@ -303,6 +303,7 @@ class PluginDistributionTests(unittest.TestCase):
         plugin = REPO_ROOT / "plugins/agent-context-audit"
         expected = {
             "SKILL.md",
+            "NOTICE.md",
             "agents/openai.yaml",
             "references/ablation-protocol.md",
             "scripts/inventory.py",

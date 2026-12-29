@@ -7,6 +7,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `/run-engineering-workflow read <thread>. restate the underlying issue in your own words, in plain english.`
 - `/confirm-goal <long or messy ask>`
 - `/refine-request <the prompt you're about to send>`
+- `/clarify-terminology <what you're building, in your own words>`
 - `/run-engineering-workflow investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `use /explain-code to understand <subsystem>. then use /explain-design-decisions to find out why it broke recently.`
 - `/recover-work-context my work on <topic> from last week, then read <issue>.`
