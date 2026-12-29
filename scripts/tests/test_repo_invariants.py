@@ -18,6 +18,7 @@ FORBIDDEN_PERSONAL_MARKERS = ("/Users/", "@gmail")
 NON_DIRECT_SCRIPT_SUFFIXES = {".ts"}
 # Hosts load every description into every session and cut the ones that do not fit.
 MAX_DESCRIPTION_CHARS = 500
+CODEX_HIDDEN_POLICY = "policy:\n  allow_implicit_invocation: false\n"
 
 
 def parse_openai_yaml(text: str) -> dict[str, str]:
@@ -55,6 +56,19 @@ def find_long_descriptions(plugins_root: Path) -> list[tuple[str, int]]:
         if len(description) > MAX_DESCRIPTION_CHARS:
             long.append((skill.relative_to(plugins_root).as_posix(), len(description)))
     return long
+
+
+def find_codex_visibility_mismatches(plugins_root: Path) -> list[str]:
+    """Codex ignores disable-model-invocation. It hides a skill only through agents/openai.yaml."""
+    mismatched: list[str] = []
+    for skill in sorted(plugins_root.glob("*/skills/*/SKILL.md")):
+        frontmatter = skill.read_text(encoding="utf-8").split("\n---", 1)[0]
+        hidden = "\ndisable-model-invocation: true" in frontmatter
+        policy = skill.parent / "agents" / "openai.yaml"
+        hidden_in_codex = policy.is_file() and CODEX_HIDDEN_POLICY in policy.read_text(encoding="utf-8")
+        if hidden != hidden_in_codex:
+            mismatched.append(skill.relative_to(plugins_root).as_posix())
+    return mismatched
 
 
 def find_broken_skill_links(plugins_root: Path) -> list[tuple[str, str]]:
@@ -109,6 +123,25 @@ class RepositoryInvariantTests(unittest.TestCase):
                 (skill / "SKILL.md").write_text(
                     f"---\nname: {name}\ndescription: {'x' * 501}\n{extra}---\n", encoding="utf-8")
             self.assertEqual([("shown/skills/shown/SKILL.md", 501)], find_long_descriptions(root))
+
+    def test_skills_hidden_from_the_model_are_hidden_in_codex_too(self) -> None:
+        mismatched = find_codex_visibility_mismatches(PLUGINS_ROOT)
+        self.assertEqual([], mismatched, "Pair disable-model-invocation: true with agents/openai.yaml "
+                                         f"containing {CODEX_HIDDEN_POLICY!r}: {mismatched}")
+
+    def test_codex_visibility_detector_catches_both_directions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, extra, policy in (("both", "disable-model-invocation: true\n", True), ("neither", "", False),
+                                        ("claude-only", "disable-model-invocation: true\n", False),
+                                        ("codex-only", "", True)):
+                skill = root / "demo" / "skills" / name
+                (skill / "agents").mkdir(parents=True)
+                (skill / "SKILL.md").write_text(f"---\nname: {name}\n{extra}---\n", encoding="utf-8")
+                if policy:
+                    (skill / "agents/openai.yaml").write_text(CODEX_HIDDEN_POLICY, encoding="utf-8")
+            self.assertEqual(["demo/skills/claude-only/SKILL.md", "demo/skills/codex-only/SKILL.md"],
+                             find_codex_visibility_mismatches(root))
 
     def test_all_plugin_skill_markdown_links_resolve(self) -> None:
         broken = find_broken_skill_links(PLUGINS_ROOT)

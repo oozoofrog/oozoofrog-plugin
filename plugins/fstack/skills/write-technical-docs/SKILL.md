@@ -1,12 +1,14 @@
 ---
 name: write-technical-docs
-description: "기술 문서 작성. Layered write-technical-docs standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /write-technical-docs or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
+description: "기술 문서 작성. Layered technical writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /write-technical-docs or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
 disable-model-invocation: true
 ---
 
 # Write technical docs
 
 Write so a tired engineer understands on the first read.
+
+**Language.** The sentence rules below target English. For Korean documents, PR descriptions and commit messages, apply the `korean-tech-writing` skill when installed. For any other non-English language, or without that skill, keep the rules about structure, order, exact names and one thought per sentence. Skip the rules about English words, articles, "-ing" forms, serial commas and heading case, and follow the punctuation of the target language.
 
 - Cut every word that does no work.
 - Use the short, everyday word: "use", not "utilize".

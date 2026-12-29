@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Principle migrate api callers
 
+When a new internal API replaces an old one, migrate every caller and delete the old API in the same wave. Do not keep a compatibility layer.
+
 - Update tests to assert the new contract, and delete tests that only protect pre-refactor implementation details
 
 **When this applies:**

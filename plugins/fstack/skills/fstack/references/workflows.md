@@ -37,7 +37,6 @@ The table maps requested outcomes to resources within this package. Direct invoc
 | Turn their own working habits into a personal mode skill | [`/create-personal-workflow`](../../create-personal-workflow/SKILL.md) |
 | Turn what a finished task taught into skill edits | [`/capture-lessons`](../../capture-lessons/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/prevent-repeated-mistakes`](../../prevent-repeated-mistakes/SKILL.md) |
-| Build a page whose buttons wake a Grok Bot over a webhook | [`/build-webhook-ui`](../../build-webhook-ui/SKILL.md) |
 | Find a workflow or direct command | [find-workflows](../../find-workflows/SKILL.md) |
 
 For the general entry point use [fstack](../SKILL.md). The `principle-*` directories are listed in the [engineering workflow](../../run-engineering-workflow/SKILL.md#principles).
@@ -49,6 +48,7 @@ Close calls:
 - `/review-with-multiple-models` challenges a named proposal or diff. `/assess-change-impact` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `/recover-work-context` rebuilds context across recent chats. `/summarize-progress` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - `/design-workflow` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
+- For a standalone behavior-preserving refactor, apply the `refactor` skill when installed. It settles the scope with the user before any edit and requires SwiftLint diagnostics for Swift. Use the [Refactoring playbook](../../run-engineering-workflow/playbooks/refactoring.md) when the refactor is one step of a larger run, or when that skill is unavailable.
 - `/prevent-repeated-mistakes` starts from mistakes agents keep making. To audit existing agent docs, rules and skills and delete what code can enforce, apply the `agent-context-audit` skill when installed. If it is unavailable, encode the enforceable rules with `/prevent-repeated-mistakes` and test the remaining text with the [Eval playbook](../../run-engineering-workflow/playbooks/eval.md).
 
 
