@@ -2,7 +2,7 @@
 
 ## dev-sns-launch 0.2.0
 
-- **Breaking:** `sns_guard.py check` now rejects an `hn` or `geeknews` draft unless it has `"authored_by": "human"`. A `reply` draft must now name its `site`, and the same rule applies when the site is one of these two. The guard reads the mark; it cannot detect who wrote the text. [Hacker News](https://news.ycombinator.com/newsguidelines.html) forbids generated and AI-edited text, and [GeekNews](https://news.hada.io/guidelines#ai-agent-policy) forbids posts and comments that an AI agent writes or submits automatically. The skill now gives the owner facts and check results for these two sites, and the owner writes and submits the text. Earlier versions wrote Show HN and Show GN drafts.
+- **Breaking:** `sns_guard.py check` now rejects an `hn` or `geeknews` draft unless it has `"authored_by": "human"`. A `reply` draft must now name its `site` from a fixed list, and the same rule applies when the site is one of these two. The guard reads the mark; it cannot detect who wrote the text. [Hacker News](https://news.ycombinator.com/newsguidelines.html) forbids generated and AI-edited text, and [GeekNews](https://news.hada.io/guidelines#ai-agent-policy) forbids posts and comments that an AI agent writes or submits automatically. The skill now gives the owner facts and check results for these two sites, and the owner writes and submits the text. Earlier versions wrote Show HN and Show GN drafts.
 
 ## fstack 3.0.0 & project-wiki 0.1.2
 

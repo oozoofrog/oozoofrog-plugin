@@ -45,6 +45,10 @@ PREFLIGHT_PLATFORMS = (
     "x", "hn", "geeknews", "reddit", "stackoverflow", "swiftforums", "producthunt", "threads", "linkedin",
 )
 DRAFT_PLATFORMS = frozenset(PREFLIGHT_PLATFORMS) | {"reply"}
+# A closed list: an alias such as "Hacker News" is rejected instead of passing as an unknown site.
+REPLY_SITES = frozenset(PREFLIGHT_PLATFORMS) | {
+    "bluesky", "devto", "discord", "facebook", "github", "instagram", "mastodon", "qiita", "slack", "youtube",
+}
 # These sites forbid text that an AI wrote. A missing or different authored_by fails closed.
 HUMAN_TEXT_RULES = {
     "hn": (
@@ -55,10 +59,6 @@ HUMAN_TEXT_RULES = {
         "GeekNews forbids posts and comments that an AI agent writes or submits automatically",
         "https://news.hada.io/guidelines#ai-agent-policy",
     ),
-}
-HUMAN_TEXT_SITE_RES = {
-    "hn": re.compile(r"\b(?:hn|hacker\s*-?news|ycombinator)\b"),
-    "geeknews": re.compile(r"\b(?:gn|geek\s*-?news|hada\.io)\b|긱\s*뉴스"),
 }
 ACTIVITY_KINDS = ("promo", "help", "comment", "post")
 LEDGER_STATUSES = ("visible", "removed", "dead", "pending")
@@ -605,10 +605,9 @@ def check_draft(
     # 0. Sites that accept only text written by a person
     site = platform
     if platform == "reply":
-        if not str(draft.get("site") or "").strip():
-            errors.append("Reply gate: name the target site in 'site' (for example 'x', 'youtube', 'hn')")
-        target = f"{draft.get('site') or ''} {draft.get('community') or ''}".lower()
-        site = next((name for name, pattern in HUMAN_TEXT_SITE_RES.items() if pattern.search(target)), platform)
+        site = str(draft.get("site", "")).strip().lower()
+        if site not in REPLY_SITES:
+            errors.append(f"Reply gate: 'site' must be one of {sorted(REPLY_SITES)}, got {draft.get('site')!r}")
     if site in HUMAN_TEXT_RULES and draft.get("authored_by") != "human":
         rule, source = HUMAN_TEXT_RULES[site]
         errors.append(

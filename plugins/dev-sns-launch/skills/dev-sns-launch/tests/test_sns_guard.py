@@ -334,24 +334,22 @@ class DraftLintTests(unittest.TestCase):
 
         # A generic reply cannot carry an agent's text to these sites.
         reply = {"platform": "reply", "kind": "comment", "language": "en", "body": "It uses SwiftSyntax."}
-        for target in (
-            {"site": "hn"}, {"site": "Hacker News"}, {"site": "https://news.ycombinator.com/item?id=1"},
-            {"site": "geeknews"}, {"site": "GN"}, {"site": "news.hada.io"}, {"site": "긱뉴스"},
-            {"site": "other", "community": "hn"}, {"community": "geeknews"},
-        ):
-            with self.subTest(target=target):
-                res = sns_guard.check_draft({**reply, **target, "authored_by": "agent"}, sample_profile())
+        for site in ("hn", " HN ", "geeknews", "GeekNews"):
+            with self.subTest(site=site):
+                res = sns_guard.check_draft({**reply, "site": site, "authored_by": "agent"}, sample_profile())
                 self.assertTrue(any("Human-text gate" in e for e in res["errors"]), res)
-        res = sns_guard.check_draft({**reply, "site": "hn", "authored_by": "human"}, sample_profile())
-        self.assertTrue(res["ok"], res)
-        for site in ("x", "youtube", "linkedin"):
-            with self.subTest(site=site):
-                res = sns_guard.check_draft({**reply, "site": site}, sample_profile())
+                res = sns_guard.check_draft({**reply, "site": site, "authored_by": "human"}, sample_profile())
                 self.assertTrue(res["ok"], res)
-        for site in (None, "", "  "):
+        # Unknown names and non-text values fail closed, so an alias is not a way around the gate.
+        for site in (None, "", "  ", True, 123, {"bad": 1}, ["x"], "reply", "Hacker News", "해커뉴스", "긱뉴스", "gn"):
             with self.subTest(site=site):
-                res = sns_guard.check_draft({**reply, "site": site}, sample_profile())
+                res = sns_guard.check_draft({**reply, "site": site, "community": "hn"}, sample_profile())
                 self.assertTrue(any("Reply gate" in e for e in res["errors"]), res)
+        self.assertFalse(sns_guard.check_draft({**reply, "community": "hn"}, sample_profile())["ok"])
+        for target in ({"site": "x"}, {"site": "YouTube"}, {"site": "reddit", "community": "r/hackernews"}):
+            with self.subTest(target=target):
+                res = sns_guard.check_draft({**reply, **target}, sample_profile())
+                self.assertTrue(res["ok"], res)
 
         # Other channels keep working without the field.
         for platform in ("x", "threads", "linkedin", "producthunt"):
