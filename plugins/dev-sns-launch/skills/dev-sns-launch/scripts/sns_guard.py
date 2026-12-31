@@ -56,6 +56,10 @@ HUMAN_TEXT_RULES = {
         "https://news.hada.io/guidelines#ai-agent-policy",
     ),
 }
+HUMAN_TEXT_SITE_RES = {
+    "hn": re.compile(r"\b(?:hn|hacker\s*-?news|ycombinator)\b"),
+    "geeknews": re.compile(r"\b(?:gn|geek\s*-?news|hada\.io)\b|긱\s*뉴스"),
+}
 ACTIVITY_KINDS = ("promo", "help", "comment", "post")
 LEDGER_STATUSES = ("visible", "removed", "dead", "pending")
 # Character limits for plain-text posts (Threads 500, LinkedIn feed post 3000).
@@ -599,8 +603,14 @@ def check_draft(
         errors.append(f"Unknown draft platform {platform!r}; expected one of {sorted(DRAFT_PLATFORMS)}")
 
     # 0. Sites that accept only text written by a person
-    if platform in HUMAN_TEXT_RULES and draft.get("authored_by") != "human":
-        rule, source = HUMAN_TEXT_RULES[platform]
+    site = platform
+    if platform == "reply":
+        if not str(draft.get("site") or "").strip():
+            errors.append("Reply gate: name the target site in 'site' (for example 'x', 'youtube', 'hn')")
+        target = f"{draft.get('site') or ''} {draft.get('community') or ''}".lower()
+        site = next((name for name, pattern in HUMAN_TEXT_SITE_RES.items() if pattern.search(target)), platform)
+    if site in HUMAN_TEXT_RULES and draft.get("authored_by") != "human":
+        rule, source = HUMAN_TEXT_RULES[site]
         errors.append(
             f"Human-text gate: {rule} ({source}). Give the owner facts and check results only; "
             "the owner writes and submits the text. Set authored_by='human' only for text the owner wrote"

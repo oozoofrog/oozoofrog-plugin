@@ -332,6 +332,27 @@ class DraftLintTests(unittest.TestCase):
         )
         self.assertTrue(any("Show HN:" in e for e in res["errors"]), res)
 
+        # A generic reply cannot carry an agent's text to these sites.
+        reply = {"platform": "reply", "kind": "comment", "language": "en", "body": "It uses SwiftSyntax."}
+        for target in (
+            {"site": "hn"}, {"site": "Hacker News"}, {"site": "https://news.ycombinator.com/item?id=1"},
+            {"site": "geeknews"}, {"site": "GN"}, {"site": "news.hada.io"}, {"site": "긱뉴스"},
+            {"site": "other", "community": "hn"}, {"community": "geeknews"},
+        ):
+            with self.subTest(target=target):
+                res = sns_guard.check_draft({**reply, **target, "authored_by": "agent"}, sample_profile())
+                self.assertTrue(any("Human-text gate" in e for e in res["errors"]), res)
+        res = sns_guard.check_draft({**reply, "site": "hn", "authored_by": "human"}, sample_profile())
+        self.assertTrue(res["ok"], res)
+        for site in ("x", "youtube", "linkedin"):
+            with self.subTest(site=site):
+                res = sns_guard.check_draft({**reply, "site": site}, sample_profile())
+                self.assertTrue(res["ok"], res)
+        for site in (None, "", "  "):
+            with self.subTest(site=site):
+                res = sns_guard.check_draft({**reply, "site": site}, sample_profile())
+                self.assertTrue(any("Reply gate" in e for e in res["errors"]), res)
+
         # Other channels keep working without the field.
         for platform in ("x", "threads", "linkedin", "producthunt"):
             with self.subTest(platform=platform):
