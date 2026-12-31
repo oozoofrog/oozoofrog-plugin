@@ -79,7 +79,7 @@ claude plugin install tech-blog-writing@oozoofrog-plugin
 
 ## Dev SNS Launch
 
-`dev-sns-launch@oozoofrog-plugin` 0.1.1은 [개발자 SNS 홍보·런칭 스킬](../plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md)과 표준 라이브러리 Python 가드레일 린터(`scripts/sns_guard.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
+`dev-sns-launch@oozoofrog-plugin` 0.2.0은 [개발자 SNS 홍보·런칭 스킬](../plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md)과 표준 라이브러리 Python 가드레일 린터(`scripts/sns_guard.py`)를 설치합니다. 훅과 MCP 서버는 없습니다.
 
 ```sh
 claude plugin marketplace add oozoofrog/oozoofrog-plugin

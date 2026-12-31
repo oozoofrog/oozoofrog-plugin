@@ -63,6 +63,11 @@ class DevSnsLaunchDistributionTests(unittest.TestCase):
         self.assertEqual(description, claude["description"])
         self.assertEqual(codex["version"], claude["version"])
         self.assertEqual("./skills/", codex["skills"])
+        # Both sites forbid AI-written posts, so no surface may offer to draft for them.
+        drafting = description.split("For Hacker News", 1)[0] + description.split("SNS 홍보(", 1)[1].split(")", 1)[0]
+        for site in ("Hacker News", "Show HN", "GeekNews", "Show GN"):
+            self.assertNotIn(site, drafting)
+        self.assertIn("the owner writes the text", description)
 
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(description, readme)

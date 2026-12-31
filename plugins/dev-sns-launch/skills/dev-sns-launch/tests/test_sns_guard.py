@@ -275,12 +275,96 @@ class DraftLintTests(unittest.TestCase):
             "platform": "hn",
             "kind": "promo",
             "language": "en",
+            "authored_by": "human",
             "title": "Show HN: Pure-Swift HTML readability parser with DOM tests",
             "first_comment": "Built this for offline reading on iOS. Plain URL: https://example.com\n\n*Trade-off*: slower than libxml2 on 5MB files.",
             "facts": {"verified_at": "2026-12-12T10:00:00Z"},
         }
         res_ok = sns_guard.check_draft(good, sample_profile())
         self.assertTrue(res_ok["ok"], res_ok)
+
+    def test_human_text_gate_on_hn_and_geeknews(self) -> None:
+        drafts = {
+            "hn": {
+                "platform": "hn",
+                "kind": "promo",
+                "language": "en",
+                "title": "Show HN: Pure-Swift HTML readability parser",
+                "first_comment": "Built this for offline reading on iOS.",
+                "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+            },
+            "geeknews": {
+                "platform": "geeknews",
+                "kind": "promo",
+                "language": "ko",
+                "body": "오프라인 읽기용 파서를 만들었습니다. " + ("설명 " * 40),
+                "sections": {"what_was_built": True, "technical_tradeoffs": True, "honest_limits": True},
+                "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+            },
+        }
+        for platform, draft in drafts.items():
+            for author in (None, "", "agent", "assistant", "Human", True, ["human"]):
+                for kind in ("promo", "help", "comment"):
+                    with self.subTest(platform=platform, author=author, kind=kind):
+                        res = sns_guard.check_draft({**draft, "authored_by": author, "kind": kind}, sample_profile())
+                        self.assertFalse(res["ok"])
+                        self.assertTrue(any("Human-text gate" in e for e in res["errors"]), res)
+            with self.subTest(platform=platform, author="missing"):
+                res = sns_guard.check_draft({**draft, "platform": platform.upper()}, sample_profile())
+                self.assertTrue(any("Human-text gate" in e for e in res["errors"]), res)
+            with self.subTest(platform=platform, author="human"):
+                res = sns_guard.check_draft({**draft, "authored_by": "human"}, sample_profile())
+                self.assertTrue(res["ok"], res)
+
+        # Owner approval of an agent's text does not open the gate, and the human value does not skip other checks.
+        approved = {
+            **drafts["hn"],
+            "draft_id": "d-1",
+            "owner_approved": True,
+            "approved_at": "2026-12-12T10:05:00Z",
+            "approved_draft_id": "d-1",
+        }
+        res = sns_guard.check_draft(approved, sample_profile(), require_approval=True)
+        self.assertEqual(1, len(res["errors"]), res)
+        self.assertIn("Human-text gate", res["errors"][0])
+        res = sns_guard.check_draft(
+            {**drafts["hn"], "authored_by": "human", "title": "My 10x parser!"}, sample_profile()
+        )
+        self.assertTrue(any("Show HN:" in e for e in res["errors"]), res)
+
+        # A generic reply cannot carry an agent's text to these sites.
+        reply = {"platform": "reply", "kind": "comment", "language": "en", "body": "It uses SwiftSyntax."}
+        for site in ("hn", " HN ", "geeknews", "GeekNews"):
+            with self.subTest(site=site):
+                res = sns_guard.check_draft({**reply, "site": site, "authored_by": "agent"}, sample_profile())
+                self.assertTrue(any("Human-text gate" in e for e in res["errors"]), res)
+                res = sns_guard.check_draft({**reply, "site": site, "authored_by": "human"}, sample_profile())
+                self.assertTrue(res["ok"], res)
+        # Unknown names and non-text values fail closed, so an alias is not a way around the gate.
+        for site in (None, "", "  ", True, 123, {"bad": 1}, ["x"], "reply", "Hacker News", "해커뉴스", "긱뉴스", "gn"):
+            with self.subTest(site=site):
+                res = sns_guard.check_draft({**reply, "site": site, "community": "hn"}, sample_profile())
+                self.assertTrue(any("Reply gate" in e for e in res["errors"]), res)
+        self.assertFalse(sns_guard.check_draft({**reply, "community": "hn"}, sample_profile())["ok"])
+        for target in ({"site": "x"}, {"site": "YouTube"}, {"site": "reddit", "community": "r/hackernews"}):
+            with self.subTest(target=target):
+                res = sns_guard.check_draft({**reply, **target}, sample_profile())
+                self.assertTrue(res["ok"], res)
+
+        # Other channels keep working without the field.
+        for platform in ("x", "threads", "linkedin", "producthunt"):
+            with self.subTest(platform=platform):
+                res = sns_guard.check_draft(
+                    {
+                        "platform": platform,
+                        "kind": "promo",
+                        "language": "en",
+                        "body": "Parser release notes.",
+                        "facts": {"verified_at": "2026-12-12T10:00:00Z"},
+                    },
+                    sample_profile(),
+                )
+                self.assertTrue(res["ok"], res)
 
     def test_repro_help_draft_passes_and_non_reddit_help_enforced(self) -> None:
         # Legitimate repro help phrasing ("I built a small repro in my app... Check out Apple docs")
@@ -694,6 +778,7 @@ class CLISmokeTests(unittest.TestCase):
                         "platform": "hn",
                         "kind": "promo",
                         "language": "en",
+                        "authored_by": "human",
                         "title": "Show HN: Fast Swift HTML parser",
                         "first_comment": "Built for offline reading. https://example.com",
                         "facts": {"verified_at": "2026-12-12T10:00:00Z"},
