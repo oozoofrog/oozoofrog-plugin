@@ -1,5 +1,9 @@
 # Changelog
 
+## dev-sns-launch 0.2.0
+
+- **Breaking:** `sns_guard.py check` now rejects an `hn` or `geeknews` draft unless it has `"authored_by": "human"`. [Hacker News](https://news.ycombinator.com/newsguidelines.html) forbids generated and AI-edited text, and [GeekNews](https://news.hada.io/guidelines#ai-agent-policy) forbids posts and comments that an AI agent writes or submits automatically. The skill now gives the owner facts and check results for these two sites, and the owner writes and submits the text. Earlier versions wrote Show HN and Show GN drafts.
+
 ## fstack 3.0.0 & project-wiki 0.1.2
 
 - **Breaking:** remove `build-webhook-ui` and the Benny automations from `fstack` 3.0.0. Benny runs only in Cursor. The only provider guide of the webhook builder is for Cursor, and it told the reader to bind `0.0.0.0` without the authorization that the skill requires. They remain available in upstream pstack. The other direct commands keep their names.

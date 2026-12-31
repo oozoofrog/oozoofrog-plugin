@@ -90,7 +90,7 @@ skills-only Plugin입니다. Plugin에 모델·런타임·생성 미디어·인�
 
 ## 개발자 SNS 홍보·런칭
 
-[개발자 SNS 홍보·런칭](plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md) (`dev-sns-launch` 0.1.1)는 개발 도구·앱·오픈소스의 X, Hacker News(Show HN), GeekNews(Show GN), Reddit, Product Hunt 홍보와 댓글 응대를 실전 가드레일과 함께 처리합니다. 개인 계정·자산·서브레딧 규칙·JSONL 캠페인 원장은 공개 플러그인 밖의 로컬 프로필(`~/.config/dev-sns-launch/profile.json`)로 분리하고, 표준 라이브러리 Python 린터(`scripts/sns_guard.py`)로 쿨다운·9:1 비율·서브레딧 워밍업/요일 제한·X 가중 글자 수·Show HN formatdoc·한영 AI 슬롭·사실 버전/가격 드리프트·명시적 초안 승인·게시 후 `[dead]`/`[removed]` 및 X 스팸 답글 펼침 여부를 기계적으로 검증합니다. [설치](docs/plugin-installation.md#dev-sns-launch)를 확인하세요.
+[개발자 SNS 홍보·런칭](plugins/dev-sns-launch/skills/dev-sns-launch/SKILL.md) (`dev-sns-launch` 0.2.0)는 개발 도구·앱·오픈소스의 X, Hacker News(Show HN), GeekNews(Show GN), Reddit, Product Hunt 홍보와 댓글 응대를 실전 가드레일과 함께 처리합니다. 개인 계정·자산·서브레딧 규칙·JSONL 캠페인 원장은 공개 플러그인 밖의 로컬 프로필(`~/.config/dev-sns-launch/profile.json`)로 분리하고, 표준 라이브러리 Python 린터(`scripts/sns_guard.py`)로 쿨다운·9:1 비율·서브레딧 워밍업/요일 제한·X 가중 글자 수·Show HN formatdoc·Hacker News와 GeekNews의 사람 작성 여부·한영 AI 슬롭·사실 버전/가격 드리프트·명시적 초안 승인·게시 후 `[dead]`/`[removed]` 및 X 스팸 답글 펼침 여부를 기계적으로 검증합니다. [설치](docs/plugin-installation.md#dev-sns-launch)를 확인하세요.
 
 ## Unslop
 

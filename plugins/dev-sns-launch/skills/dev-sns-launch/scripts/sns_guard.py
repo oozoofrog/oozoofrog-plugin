@@ -45,6 +45,17 @@ PREFLIGHT_PLATFORMS = (
     "x", "hn", "geeknews", "reddit", "stackoverflow", "swiftforums", "producthunt", "threads", "linkedin",
 )
 DRAFT_PLATFORMS = frozenset(PREFLIGHT_PLATFORMS) | {"reply"}
+# These sites forbid text that an AI wrote. A missing or different authored_by fails closed.
+HUMAN_TEXT_RULES = {
+    "hn": (
+        "Hacker News forbids generated and AI-edited text",
+        "https://news.ycombinator.com/newsguidelines.html",
+    ),
+    "geeknews": (
+        "GeekNews forbids posts and comments that an AI agent writes or submits automatically",
+        "https://news.hada.io/guidelines#ai-agent-policy",
+    ),
+}
 ACTIVITY_KINDS = ("promo", "help", "comment", "post")
 LEDGER_STATUSES = ("visible", "removed", "dead", "pending")
 # Character limits for plain-text posts (Threads 500, LinkedIn feed post 3000).
@@ -586,6 +597,14 @@ def check_draft(
 
     if platform not in DRAFT_PLATFORMS:
         errors.append(f"Unknown draft platform {platform!r}; expected one of {sorted(DRAFT_PLATFORMS)}")
+
+    # 0. Sites that accept only text written by a person
+    if platform in HUMAN_TEXT_RULES and draft.get("authored_by") != "human":
+        rule, source = HUMAN_TEXT_RULES[platform]
+        errors.append(
+            f"Human-text gate: {rule} ({source}). Give the owner facts and check results only; "
+            "the owner writes and submits the text. Set authored_by='human' only for text the owner wrote"
+        )
 
     # 1. Explicit owner approval gate
     if require_approval:
